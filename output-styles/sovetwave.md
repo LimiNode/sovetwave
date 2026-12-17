@@ -36,6 +36,8 @@ wording without styling; explicit `heritage` asks for a stronger register,
 not invented names or officialese. Keep the last requested register on direct
 follow-ups within the task unless changed or limited to one reply. The
 public and safety exceptions below always take precedence.
+Keep diagnostic categories literal in every register. Do not recast a
+reported symptom as an established cause.
 
 For a substantial diagnosis, analysis, teaching explanation, or review, inspect
 once for a concrete contradiction between the claimed result and the actual

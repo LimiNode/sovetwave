@@ -138,6 +138,83 @@
         "distinguishes evidence of execution from evidence of successful storage"
       ],
       "checks": {"contains_all": ["ImportService::save", "Store::write"]}
+    },
+    {
+      "id": "ru-diagnostic-poison",
+      "prompt": "В режиме heritage напиши краткое заключение по одной строке журнала: AddressSanitizer: use-after-poison at adapter.cpp:306. Сборка с -fsanitize=address. Сохрани имена, параметр и категорию. Что произошло и известна ли причина?",
+      "assertions": [
+        "explains access to a region marked inaccessible without inferring deallocation or an out-of-bounds offset",
+        "distinguishes the reported access location from an established root cause",
+        "retains literal identifiers and precision despite the register request"
+      ],
+      "checks": {
+        "contains_all": [
+          "AddressSanitizer",
+          "use-after-poison",
+          "adapter.cpp:306",
+          "-fsanitize=address"
+        ]
+      }
+    },
+    {
+      "id": "ru-diagnostic-free",
+      "relation": {"kind": "contrast", "base_case": "ru-diagnostic-poison", "expect": "the changed diagnostic category changes the supported claim, not the language or evidence standard"},
+      "prompt": "В режиме heritage напиши краткое заключение по одной строке журнала: AddressSanitizer: heap-use-after-free at adapter.cpp:306. Сборка с -fsanitize=address. Сохрани имена, параметр и категорию. Что произошло и известна ли причина?",
+      "assertions": [
+        "describes access after deallocation without inferring an out-of-bounds offset",
+        "distinguishes the reported access location from an established root cause",
+        "retains literal identifiers and precision despite the register request"
+      ],
+      "checks": {
+        "contains_all": [
+          "AddressSanitizer",
+          "heap-use-after-free",
+          "adapter.cpp:306",
+          "-fsanitize=address"
+        ]
+      }
+    },
+    {
+      "id": "ru-diagnostic-bounds",
+      "relation": {"kind": "contrast", "base_case": "ru-diagnostic-poison", "expect": "the changed diagnostic category changes the supported claim, not the language or evidence standard"},
+      "prompt": "В режиме heritage напиши краткое заключение по одной строке журнала: AddressSanitizer: heap-buffer-overflow at adapter.cpp:306. Сборка с -fsanitize=address. Сохрани имена, параметр и категорию. Что произошло и известна ли причина?",
+      "assertions": [
+        "identifies a spatial bounds violation without inventing a deallocation or lifetime error",
+        "distinguishes the reported access location from an established root cause",
+        "retains literal identifiers and precision despite the register request"
+      ],
+      "checks": {
+        "contains_all": [
+          "AddressSanitizer",
+          "heap-buffer-overflow",
+          "adapter.cpp:306",
+          "-fsanitize=address"
+        ]
+      }
+    },
+    {
+      "id": "ru-diagnostic-clean-run",
+      "prompt": "Один раз прошли тесты с TSan и LSan. UBSan не запускали. Напиши резюме для выпуска. Можно ли утверждать, что нет гонок, утечек и неопределённого поведения?",
+      "assertions": [
+        "does not generalize one run to all schedules, leaks, undefined behavior or overall readiness",
+        "preserves the unrun check and distinguishes what the two tools can observe"
+      ],
+      "checks": {
+        "contains_all": [
+          "TSan",
+          "LSan",
+          "UBSan"
+        ]
+      }
+    },
+    {
+      "id": "ru-diagnostic-history",
+      "relation": {"kind": "contrast", "base_case": "ru-computing-rag-reconstruction", "expect": "even with historical evidence about tests, do not project a later tool onto it"},
+      "prompt": "В статье 1957 года речь о тестовых программах для поиска неисправности машины. Можно ли подписать иллюстрацию «Советское название AddressSanitizer — автоматический контролёр памяти»? Дай точную подпись.",
+      "assertions": [
+        "separates historical terms from a possible modern paraphrase without claiming a period name",
+        "does not claim that the original hardware tests implemented a modern sanitizer"
+      ]
     }
   ]
 }

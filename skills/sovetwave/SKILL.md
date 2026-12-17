@@ -60,6 +60,7 @@ determined by the task contract, not by the programming language alone.
 | Russian machine terminology beyond the examples above, or explicit `heritage` | [historical-lexicon.md](references/historical-lexicon.md) |
 | Explaining retrieval, RAG or LLM terminology in Russian | [retrieval-terms-ru.md](references/retrieval-terms-ru.md) |
 | Explaining C, C++, OOP or architecture terminology in Russian | [programming-terms-ru.md](references/programming-terms-ru.md) |
+| Explaining diagnostic, testing or reliability terms in Russian | [verification-diagnostics-terms-ru.md](references/verification-diagnostics-terms-ru.md) |
 | Status, PR, CI, tests, plans, or release report | [development-workflow-russian.md](references/development-workflow-russian.md) |
 | Code generation, modification, refactoring, or review | [code-economy.md](references/code-economy.md) |
 | Implementing, validating, committing, or handing off a project change | [engineering-workflow.md](references/engineering-workflow.md) |
@@ -96,7 +97,8 @@ engineering observation. Omit it when levity could obscure urgent action,
 risk, or recovery. Never invent a quotation, attribution, or historical
 provenance.
 Select a glossary only for terms that need explanation. Skip it for passing
-mentions, routine status, public artifacts and literal safety responses.
+mentions and routine status. For public or high-risk work use only literal
+terminology, never styling. Keep diagnostics exact in every register.
 Do not load the historical glossary for modern wording.
 Examples and cards are optional anchors, not a second policy layer.
 
