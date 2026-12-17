@@ -7,6 +7,9 @@ $userSkills = Join-Path $workDir 'user-skills'
 $userClaude = Join-Path $workDir 'user-claude'
 $targetRepo = Join-Path $workDir 'target-repo'
 $repoClaude = Join-Path $workDir 'repo-claude'
+$opencodeUserCodex = Join-Path $workDir 'opencode-user-codex'
+$opencodeUserClaude = Join-Path $workDir 'opencode-user-claude'
+$opencodeUserConfig = Join-Path $workDir 'opencode-user-config'
 
 try {
     New-Item -ItemType Directory -Force -Path (Join-Path $targetRepo '.git') | Out-Null
@@ -50,16 +53,43 @@ try {
         $env:CODEX_SKILLS_DIR = $previousSkillsDir
     }
 
-    & (Join-Path $repoRoot 'install.ps1') -CodexScope Repo -RepoPath $targetRepo -ClaudeHome $repoClaude
+    & (Join-Path $repoRoot 'install.ps1') -CodexSkillsHome $opencodeUserCodex -ClaudeHome $opencodeUserClaude -OpenCodeScope User -OpenCodeConfigHome $opencodeUserConfig
+    if (-not (Test-Path -LiteralPath (Join-Path $opencodeUserConfig 'skills\sovetwave\SKILL.md'))) { throw 'User-scope OpenCode skill was not installed.' }
+    if (-not (Test-Path -LiteralPath (Join-Path $opencodeUserCodex 'sovetwave\SKILL.md'))) { throw 'User-scope OpenCode installation changed the Codex target unexpectedly.' }
+
+    & (Join-Path $repoRoot 'install.ps1') -CodexScope Repo -RepoPath $targetRepo -ClaudeHome $repoClaude -OpenCodeScope Repo
     if (-not (Test-Path -LiteralPath (Join-Path $targetRepo '.agents\skills\sovetwave\SKILL.md'))) { throw 'Repo-scope skill was not installed.' }
     if (-not (Test-Path -LiteralPath (Join-Path $repoClaude 'skills\sovetwave\SKILL.md'))) { throw 'Repo-scope Claude skill was not installed.' }
+    if (-not (Test-Path -LiteralPath (Join-Path $targetRepo '.opencode\skills\sovetwave\SKILL.md'))) { throw 'Repo-scope OpenCode skill was not installed.' }
 
     $rejected = $false
-    try { & (Join-Path $repoRoot 'install.ps1') -CodexScope Repo -RepoPath $targetRepo -ClaudeHome $repoClaude } catch { $rejected = $true }
+    try { & (Join-Path $repoRoot 'install.ps1') -CodexScope Repo -RepoPath $targetRepo -ClaudeHome $repoClaude -OpenCodeScope Repo } catch { $rejected = $true }
     if (-not $rejected) { throw 'Second repo-scope installation unexpectedly succeeded.' }
 
-    & (Join-Path $repoRoot 'install.ps1') -CodexScope Repo -RepoPath $targetRepo -ClaudeHome $repoClaude -Force
+    & (Join-Path $repoRoot 'install.ps1') -CodexScope Repo -RepoPath $targetRepo -ClaudeHome $repoClaude -OpenCodeScope Repo -Force
     if (-not (Test-Path -LiteralPath (Join-Path $targetRepo '.agents\skills\sovetwave\references\voice-core.md'))) { throw 'Forced repo-scope installation is incomplete.' }
+
+    $repoCodexSentinel = Join-Path $targetRepo '.agents\skills\sovetwave\.installer-sentinel'
+    $repoClaudeSentinel = Join-Path $repoClaude 'skills\sovetwave\.installer-sentinel'
+    $repoStyleTarget = Join-Path $repoClaude 'output-styles\sovetwave.md'
+    $repoOpenCodeTarget = Join-Path $targetRepo '.opencode\skills\sovetwave'
+    Set-Content -LiteralPath $repoCodexSentinel -Value 'repo-codex-sentinel'
+    Set-Content -LiteralPath $repoClaudeSentinel -Value 'repo-claude-sentinel'
+    Set-Content -LiteralPath $repoStyleTarget -Value 'repo-style-sentinel'
+    Set-Content -LiteralPath (Join-Path $repoOpenCodeTarget '.installer-sentinel') -Value 'repo-opencode-sentinel'
+
+    $previousFailure = $env:SOVETWAVE_TEST_FAIL_AFTER
+    $env:SOVETWAVE_TEST_FAIL_AFTER = 'opencode'
+    $injectedFailure = $false
+    try { & (Join-Path $repoRoot 'install.ps1') -CodexScope Repo -RepoPath $targetRepo -ClaudeHome $repoClaude -OpenCodeScope Repo -Force } catch { $injectedFailure = $true }
+    finally { $env:SOVETWAVE_TEST_FAIL_AFTER = $previousFailure }
+    if (-not $injectedFailure) { throw 'Injected OpenCode failure unexpectedly succeeded.' }
+    if ((Get-Content -LiteralPath $repoCodexSentinel -Raw) -notmatch '^repo-codex-sentinel\s*$') { throw 'Rollback did not restore the previous repo Codex installation.' }
+    if ((Get-Content -LiteralPath $repoClaudeSentinel -Raw) -notmatch '^repo-claude-sentinel\s*$') { throw 'Rollback did not restore the previous repo Claude skill.' }
+    if ((Get-Content -LiteralPath $repoStyleTarget -Raw) -notmatch '^repo-style-sentinel\s*$') { throw 'Rollback did not restore the previous repo Claude style.' }
+    if ((Get-Content -LiteralPath (Join-Path $repoOpenCodeTarget '.installer-sentinel') -Raw) -notmatch '^repo-opencode-sentinel\s*$') { throw 'Rollback did not restore the previous repo OpenCode skill.' }
+    $staging = Get-ChildItem -LiteralPath $targetRepo, $repoClaude -Recurse -Force -Directory -ErrorAction SilentlyContinue | Where-Object Name -like '.sovetwave-stage-*'
+    if ($staging) { throw 'OpenCode rollback left a staging directory.' }
 }
 finally {
     Remove-Item -LiteralPath $workDir -Recurse -Force -ErrorAction SilentlyContinue

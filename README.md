@@ -179,6 +179,29 @@ Codex может обнаруживать навык в `.agents/skills` кон�
 /plugin install sovetwave@sovetwave
 ```
 
+### OpenCode
+
+OpenCode discovers a repository skill in `.opencode/skills/sovetwave/SKILL.md`
+and a user skill in `~/.config/opencode/skills/sovetwave/SKILL.md`.
+Installation is opt-in. It adds an OpenCode target alongside the normal
+Codex and Claude targets and does not edit their configuration:
+
+```powershell
+./install.ps1 -OpenCodeScope Repo -RepoPath E:\_repoz\my-project
+```
+
+```sh
+./install.sh --opencode-scope repo --repo-path /path/to/my-project
+```
+
+For a user installation use `-OpenCodeScope User` or
+`--opencode-scope user`; `OPENCODE_CONFIG_DIR` or the explicit config option
+selects the user configuration root. The installer refuses to overwrite an
+existing skill without `-Force`/`--force` and rolls back all targets if a
+replacement fails. OpenCode's own discovery and permission settings remain
+authoritative; this package does not edit `opencode.json` or enable model
+access.
+
 ## Использование
 
 Явный вызов в Codex:

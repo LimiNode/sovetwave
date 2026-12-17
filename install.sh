@@ -5,6 +5,8 @@ force=false
 legacy_codex=false
 codex_scope=user
 repo_path=
+opencode_scope=none
+opencode_config_dir=${OPENCODE_CONFIG_DIR:-}
 
 while [ "$#" -gt 0 ]; do
   argument=$1
@@ -21,12 +23,23 @@ while [ "$#" -gt 0 ]; do
       [ "$#" -gt 0 ] || { printf '%s\n' '--repo-path requires a Git repository path' >&2; exit 2; }
       repo_path=$1
       ;;
+    --opencode-scope)
+      shift
+      [ "$#" -gt 0 ] || { printf '%s\n' '--opencode-scope requires none, user or repo' >&2; exit 2; }
+      opencode_scope=$1
+      ;;
+    --opencode-config-dir)
+      shift
+      [ "$#" -gt 0 ] || { printf '%s\n' '--opencode-config-dir requires a directory' >&2; exit 2; }
+      opencode_config_dir=$1
+      ;;
     *) printf '%s\n' "Unknown option: $argument" >&2; exit 2 ;;
   esac
   shift
 done
 
 case "$codex_scope" in user|repo) ;; *) printf '%s\n' '--codex-scope must be user or repo' >&2; exit 2 ;; esac
+case "$opencode_scope" in none|user|repo) ;; *) printf '%s\n' '--opencode-scope must be none, user or repo' >&2; exit 2 ;; esac
 if [ "$legacy_codex" = true ] && [ "$codex_scope" = repo ]; then
   printf '%s\n' '--legacy-codex cannot be combined with --codex-scope repo' >&2
   exit 2
@@ -44,13 +57,23 @@ elif [ "$codex_scope" = repo ]; then
 else
   codex_skills_dir=${CODEX_SKILLS_DIR:-"$HOME/.agents/skills"}
 fi
+if [ "$opencode_scope" = user ] && [ -z "$opencode_config_dir" ]; then opencode_config_dir="$HOME/.config/opencode"; fi
+if [ "$opencode_scope" = repo ]; then
+  [ -n "$repo_path" ] || { printf '%s\n' '--repo-path is required when --opencode-scope repo' >&2; exit 2; }
+  repo_path=$(CDPATH= cd -- "$repo_path" && pwd)
+  [ -e "$repo_path/.git" ] || { printf '%s\n' "--repo-path must point to a Git repository: $repo_path" >&2; exit 2; }
+fi
 claude_dir=${CLAUDE_CONFIG_DIR:-"$HOME/.claude"}
 codex_target="$codex_skills_dir/sovetwave"
 claude_skill_target="$claude_dir/skills/sovetwave"
 claude_target="$claude_dir/output-styles/sovetwave.md"
+opencode_target=
+if [ "$opencode_scope" = user ]; then opencode_target="$opencode_config_dir/skills/sovetwave"; fi
+if [ "$opencode_scope" = repo ]; then opencode_target="$repo_path/.opencode/skills/sovetwave"; fi
 
 # Preflight every destination before changing any installation target.
-for destination in "$codex_target" "$claude_skill_target" "$claude_target"; do
+for destination in "$codex_target" "$claude_skill_target" "$claude_target" "$opencode_target"; do
+  [ -n "$destination" ] || continue
   if [ -e "$destination" ] && [ "$force" != true ]; then
     printf '%s\n' "Target exists: $destination. Run again with --force to replace it." >&2
     exit 1
@@ -60,6 +83,8 @@ done
 codex_parent=$(dirname -- "$codex_target")
 claude_skill_parent=$(dirname -- "$claude_skill_target")
 claude_parent=$(dirname -- "$claude_target")
+opencode_parent=
+if [ -n "$opencode_target" ]; then opencode_parent=$(dirname -- "$opencode_target"); fi
 mkdir -p "$codex_parent" "$claude_skill_parent" "$claude_parent"
 stage_root=
 stage_claude_skill=
@@ -70,15 +95,19 @@ claude_stage=
 codex_backup=
 claude_skill_backup=
 claude_backup=
+opencode_backup=
+opencode_stage=
 codex_installed=false
 claude_skill_installed=false
 claude_installed=false
+opencode_installed=false
 committed=false
 test_fail_after=${SOVETWAVE_TEST_FAIL_AFTER:-}
 cleanup_staging() {
   [ -z "$stage_root" ] || rm -rf -- "$stage_root" || true
   [ -z "$stage_claude_skill" ] || rm -rf -- "$stage_claude_skill" || true
   [ -z "$stage_claude" ] || rm -rf -- "$stage_claude" || true
+  [ -z "$opencode_stage" ] || rm -rf -- "$opencode_stage" || true
 }
 rollback() {
   if [ "$committed" = true ]; then return; fi
@@ -88,6 +117,8 @@ rollback() {
   if [ -n "$codex_backup" ] && [ -e "$codex_backup" ]; then mv -- "$codex_backup" "$codex_target" || true; fi
   if [ -n "$claude_skill_backup" ] && [ -e "$claude_skill_backup" ]; then mv -- "$claude_skill_backup" "$claude_skill_target" || true; fi
   if [ -n "$claude_backup" ] && [ -e "$claude_backup" ]; then mv -- "$claude_backup" "$claude_target" || true; fi
+  if [ "$opencode_installed" = true ] && [ -e "$opencode_target" ]; then rm -rf -- "$opencode_target" || true; fi
+  if [ -n "$opencode_backup" ] && [ -e "$opencode_backup" ]; then mv -- "$opencode_backup" "$opencode_target" || true; fi
   cleanup_staging
 }
 trap rollback EXIT
@@ -97,6 +128,11 @@ stage_claude=$(mktemp -d "$claude_parent/.sovetwave-stage.XXXXXX")
 codex_stage="$stage_root/sovetwave"
 claude_skill_stage="$stage_claude_skill/sovetwave"
 claude_stage="$stage_claude/sovetwave.md"
+if [ -n "$opencode_target" ]; then
+  mkdir -p "$opencode_parent"
+  opencode_stage="$opencode_parent/.sovetwave-stage.$$.opencode"
+  cp -R -- "$repo_dir/skills/sovetwave" "$opencode_stage"
+fi
 
 cp -R -- "$repo_dir/skills/sovetwave" "$codex_stage"
 cp -R -- "$repo_dir/skills/sovetwave" "$claude_skill_stage"
@@ -114,6 +150,10 @@ fi
 if [ -e "$claude_skill_target" ]; then
   claude_skill_backup="$claude_skill_target.sovetwave-backup.$$"
   mv -- "$claude_skill_target" "$claude_skill_backup"
+fi
+if [ -n "$opencode_target" ] && [ -e "$opencode_target" ]; then
+  opencode_backup="$opencode_target.sovetwave-backup.$$"
+  mv -- "$opencode_target" "$opencode_backup"
 fi
 mv -- "$codex_stage" "$codex_target"
 codex_installed=true
@@ -133,11 +173,21 @@ if [ "$test_fail_after" = claude-style ]; then
   printf '%s\n' 'Injected installer failure after claude-style replacement.' >&2
   exit 97
 fi
+if [ -n "$opencode_target" ]; then
+  mv -- "$opencode_stage" "$opencode_target"
+  opencode_installed=true
+  if [ "$test_fail_after" = opencode ]; then
+    printf '%s\n' 'Injected installer failure after OpenCode replacement.' >&2
+    exit 97
+  fi
+fi
 committed=true
 trap - EXIT
 if [ -n "$codex_backup" ] && ! rm -rf -- "$codex_backup"; then printf '%s\n' "Warning: could not remove backup $codex_backup" >&2; fi
 if [ -n "$claude_skill_backup" ] && ! rm -rf -- "$claude_skill_backup"; then printf '%s\n' "Warning: could not remove backup $claude_skill_backup" >&2; fi
 if [ -n "$claude_backup" ] && ! rm -rf -- "$claude_backup"; then printf '%s\n' "Warning: could not remove backup $claude_backup" >&2; fi
+if [ -n "$opencode_backup" ] && ! rm -rf -- "$opencode_backup"; then printf '%s\n' "Warning: could not remove backup $opencode_backup" >&2; fi
 if ! cleanup_staging; then printf '%s\n' 'Warning: could not remove installer staging directory.' >&2; fi
 printf '%s\n' "Installed $codex_target" "Installed $claude_skill_target" "Installed $claude_target"
+[ -z "$opencode_target" ] || printf '%s\n' "Installed $opencode_target"
 printf '%s\n' 'Installed Sovetwave output style. In Claude Code run /config, choose Sovetwave under Output style, then run /clear or start a new session.'

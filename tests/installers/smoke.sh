@@ -7,6 +7,9 @@ trap 'rm -rf -- "$work_dir"' EXIT
 
 user_skills="$work_dir/user-skills"
 user_claude="$work_dir/user-claude"
+opencode_user_codex="$work_dir/opencode-user-codex"
+opencode_user_claude="$work_dir/opencode-user-claude"
+opencode_user_config="$work_dir/opencode-user-config"
 
 CODEX_SKILLS_DIR="$user_skills" CLAUDE_CONFIG_DIR="$user_claude" sh "$repo_root/install.sh"
 test -f "$user_skills/sovetwave/SKILL.md"
@@ -40,17 +43,44 @@ style_target="$user_claude/output-styles/sovetwave.md"
   fi
 done
 
+CODEX_SKILLS_DIR="$opencode_user_codex" CLAUDE_CONFIG_DIR="$opencode_user_claude" sh "$repo_root/install.sh" --opencode-scope user --opencode-config-dir "$opencode_user_config"
+test -f "$opencode_user_config/skills/sovetwave/SKILL.md"
+test -f "$opencode_user_codex/sovetwave/SKILL.md"
+
 target_repo="$work_dir/target-repo"
 repo_claude="$work_dir/repo-claude"
 mkdir -p "$target_repo/.git"
-CLAUDE_CONFIG_DIR="$repo_claude" sh "$repo_root/install.sh" --codex-scope repo --repo-path "$target_repo"
+CLAUDE_CONFIG_DIR="$repo_claude" sh "$repo_root/install.sh" --codex-scope repo --opencode-scope repo --repo-path "$target_repo"
 test -f "$target_repo/.agents/skills/sovetwave/SKILL.md"
 test -f "$repo_claude/skills/sovetwave/SKILL.md"
+test -f "$target_repo/.opencode/skills/sovetwave/SKILL.md"
 
-if CLAUDE_CONFIG_DIR="$repo_claude" sh "$repo_root/install.sh" --codex-scope repo --repo-path "$target_repo"; then
+if CLAUDE_CONFIG_DIR="$repo_claude" sh "$repo_root/install.sh" --codex-scope repo --opencode-scope repo --repo-path "$target_repo"; then
   echo "second repo-scope installation unexpectedly succeeded" >&2
   exit 1
 fi
 
-CLAUDE_CONFIG_DIR="$repo_claude" sh "$repo_root/install.sh" --codex-scope repo --repo-path "$target_repo" --force
+CLAUDE_CONFIG_DIR="$repo_claude" sh "$repo_root/install.sh" --codex-scope repo --opencode-scope repo --repo-path "$target_repo" --force
 test -f "$target_repo/.agents/skills/sovetwave/references/voice-core.md"
+
+repo_codex_sentinel="$target_repo/.agents/skills/sovetwave/.installer-sentinel"
+repo_claude_sentinel="$repo_claude/skills/sovetwave/.installer-sentinel"
+repo_style_target="$repo_claude/output-styles/sovetwave.md"
+repo_opencode_target="$target_repo/.opencode/skills/sovetwave"
+printf '%s\n' 'repo-codex-sentinel' > "$repo_codex_sentinel"
+printf '%s\n' 'repo-claude-sentinel' > "$repo_claude_sentinel"
+printf '%s\n' 'repo-style-sentinel' > "$repo_style_target"
+printf '%s\n' 'repo-opencode-sentinel' > "$repo_opencode_target/.installer-sentinel"
+
+if SOVETWAVE_TEST_FAIL_AFTER=opencode CLAUDE_CONFIG_DIR="$repo_claude" sh "$repo_root/install.sh" --codex-scope repo --opencode-scope repo --repo-path "$target_repo" --force; then
+  echo 'injected OpenCode installer failure unexpectedly succeeded' >&2
+  exit 1
+fi
+grep -qx 'repo-codex-sentinel' "$repo_codex_sentinel"
+grep -qx 'repo-claude-sentinel' "$repo_claude_sentinel"
+grep -qx 'repo-style-sentinel' "$repo_style_target"
+grep -qx 'repo-opencode-sentinel' "$repo_opencode_target/.installer-sentinel"
+if find "$target_repo" "$repo_claude" -type d -name '.sovetwave-stage*' -print -quit | grep -q .; then
+  echo 'OpenCode rollback left a staging directory' >&2
+  exit 1
+fi
