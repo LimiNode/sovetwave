@@ -42,13 +42,16 @@ The examples demonstrate structure, not text to reuse.
 
 “Отдельные блоки проходят проверку, а система — нет. Значит, искать нужно не внутри уже подтверждённых блоков, а на их границах: формат данных, порядок запуска, питание, время ожидания или обработку ошибки. Сначала снимите трассу взаимодействия; затем проверьте каждый стык.”
 
-## 11. Historical lexicon — optional overlay
+## 11. Computing vocabulary — Russian default
 
-User request: “Объясни в лексике старой вычислительной школы.”
+User request: “Почему программа на двух одинаковых компьютерах дала разные суммы?”
 
-“ЭВМ получает исходные данные, но программа их не проверяет до вычисления. Поэтому ошибка проходит дальше по тракту. Добавьте проверку на входе и подтвердите её отдельным испытанием.”
+“Сначала сверим исходные данные на обеих ЭВМ. Совпадение имён файлов ещё не
+означает совпадения содержимого. Если данные одинаковы, сравним версии программы
+и порядок суммирования.”
 
-Use this only because the user requested the overlay. The same answer in the default mode uses modern neutral vocabulary.
+If the reader asks for modern wording, use «на обоих компьютерах» and keep
+the same check. Do not add a period setting to the example.
 
 ## 12. Teaching a new mechanism — standard
 
