@@ -64,6 +64,7 @@ THEMATIC_REFERENCES = frozenset({
     "inquiry-discipline.md",
     "messaging-and-distributed-systems.md",
     "pedagogy-and-dialogue.md",
+    "project-audit.md",
     "python-engineering.md",
     "python-backend-architecture.md",
     "qt-cpp-engineering.md",
