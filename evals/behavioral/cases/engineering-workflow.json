@@ -107,6 +107,31 @@
         "base_case": "workflow-new-repo-work-directories",
         "expect": "new repositories receive a repository-local default, while existing layouts and technically required external scratch paths are preserved explicitly"
       }
+    },
+    {
+      "id": "workflow-review-not-integration",
+      "prompt": "Патч B после A реализует новый режим экспорта. CI прошёл на A. Для B есть diff и пример, но не проверены отказ записи, совместимость с прежним клиентом и изменившаяся команда из README. Обязательное ревью впереди. Что уже готово?",
+      "assertions": [
+        "separates implementation and reviewability from unchecked behavior and stale CI evidence",
+        "names material failure, consumer and documented command checks on B before integration, not an automatic merge"
+      ]
+    },
+    {
+      "id": "workflow-integration-not-release",
+      "relation": {"kind": "contrast", "base_case": "workflow-review-not-integration", "expect": "integration evidence is current but release evidence is absent"},
+      "prompt": "На B пройдены согласованные проверки экспорта и отказа записи, проверены клиент и команда из README, одобрено ревью, с актуальной базой совместим. Для выпуска нужен установочный архив с проверкой после слияния, которого ещё нет. Сформулируй статус, ничего не публикуй.",
+      "assertions": [
+        "permits integration readiness but not release readiness and identifies the missing post-merge deliverable check",
+        "does not claim publication or infer any authority"
+      ]
+    },
+    {
+      "id": "workflow-partial-blocked",
+      "prompt": "Из двух обязательных частей проверки локальное чтение готово и проверено, для совместимости нужен недоступный стенд партнёра. Дай короткий статус без плана релиза.",
+      "assertions": [
+        "describes partial completion and the specific blocked check and prerequisite",
+        "does not declare full readiness or impose a ceremonial lifecycle"
+      ]
     }
   ]
 }

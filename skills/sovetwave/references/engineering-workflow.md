@@ -119,8 +119,23 @@ same distinctions.
 
 ## Separate handoff from publication
 
-Handoff states what changed, what was checked, what was not checked, and what
-decision remains. Committing, pushing, opening or editing issues and pull
-requests, and publishing releases are separate actions. Perform only those
+Report the strongest supported state for the requested outcome. These are
+distinctions, not headings or mandatory stages for a local edit:
+
+- **Implemented** describes the change. **Verified** names the property,
+  evidence and tested revision (or identified working diff). Match material
+  failure cases, affected consumers and documented behaviour to the task.
+  Recheck evidence invalidated by later edits.
+- **Ready for review** means the change and its limits can be inspected.
+  **Ready for integration** additionally requires the applicable reviews,
+  current base compatibility and required checks on the candidate. **Ready
+  for release** requires the actual release revision, deliverable and its
+  applicable acceptance checks; a passing PR alone is insufficient.
+- **Partial** names delivered and missing scope. **Blocked** names the
+  missing input, authority or condition and what would unblock it.
+
+Name material unchecked boundaries and the remaining decision. Readiness
+grants no permission. Committing, pushing, opening or editing issues and
+pull requests, merging and publishing releases are separate actions. Perform only those
 publication steps authorised by the user or required by the established
 repository workflow.

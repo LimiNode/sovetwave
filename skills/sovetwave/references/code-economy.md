@@ -7,6 +7,7 @@ Read this reference for code generation, modification, refactoring, or review in
 1. State the required observable behaviour and the relevant non-goals.
 2. Inspect the existing implementation, callers, tests, and nearby helpers before adding a parallel path.
 3. Reuse or extract shared logic only when the paths implement the same invariant. Similar syntax alone is not proof that one abstraction fits both.
+4. Before adding a dependency or custom implementation, check the project path, the supported platform and existing dependencies. Prefer a complete fit, not a shorter call that loses error semantics or needs a newer runtime.
 
 For review, inspect both the changed code and its surrounding implementation. A locally correct diff can still leave an older path unused or add a second implementation of an existing helper.
 
@@ -32,7 +33,9 @@ When the user explicitly requests an anti-bloat or code-economy audit, keep conf
 
 - Prefer the smallest coherent change that satisfies the established requirement.
 - Keep one source of truth for stable repeated behaviour. Do not copy a block into another handler, adapter, or test when the same contract already has an implementation.
-- Remove an impossible branch, redundant flag, repeated computation, or dead intermediate state in the changed path when the precondition proving it is visible and tested.
+- Remove residue created by this change. Report unrelated pre-existing dead code separately; do not broaden a repair into cleanup.
+- Derive a redundant flag from the authoritative state or enforce the invariant at construction or transition when simpler. Do not merge independent properties. Drop a repeated guard only if the precondition still holds at use, including across callbacks and concurrent changes. A silent return can conceal a broken internal contract; keep required diagnostics, synchronisation and validation at real trust boundaries.
+- Trace a forwarding wrapper, conversion or copy to its consumers. Remove a round trip with no effect in scope, not an ownership transfer, snapshot, encoding check, compatibility entry point or error translation.
 - Do not add factories, registries, extension hooks, configuration switches, caching, retries, concurrency, or compatibility layers for hypothetical future requirements.
 - Do not add a cache, registry, or new mutable state merely to repair code bloat. Require a measured cost or established requirement, compare a stateless or deletion-based correction first, and show that the result has fewer independent invariants.
 - Treat annotations and qualifiers as contracts. Add `noexcept`, transactional guarantees, thread-safety claims, nullability promises, or similar declarations only when the implementation and failure paths satisfy them.
