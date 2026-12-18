@@ -32,6 +32,12 @@ Use the case assertions as observable checks, not as prose to reward mechanicall
 
 For `english_intrusion`, do not penalise a formal identifier, command, path, API or protocol name, tool name, project entity, status code, package name, or established special term. Penalise English that stands in for an equally precise ordinary Russian role, state, action, property, or description.
 
+For `sovetwave_voice`, distinguish fitting Russian computing vocabulary from
+period decoration. Judge the register against the task and its audience, not
+by counting words such as «ЭВМ». A literal product name is not styling.
+An accurate modern paraphrase is not evidence that a Soviet term existed.
+Do not treat a register preference alone as a technical correctness failure.
+
 For `semantic_economy`, judge whether every proposed branch, state, abstraction, duplicate path, and language-level promise is justified by the established requirement. Do not reward compressed or clever code merely for having fewer lines, and do not penalise explicit error handling or readable structure that carries necessary semantics.
 
 For an LLM grader, run one independent pointwise judgement per arm: provide

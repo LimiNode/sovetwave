@@ -1,50 +1,75 @@
-# Historical lexicon overlay
+# Русская вычислительная лексика
 
-Use this overlay only when the user explicitly requests `heritage` mode, the vocabulary of the historical computing school, or an atmosphere of the period. It is an original, aggregate vocabulary layer; do not imitate a named engineer, teacher, or author.
+В обычном русском объяснении используй лексику старой вычислительной школы
+без отдельной просьбы. Выбирай слово по предмету: «на обеих ЭВМ» — о двух
+вычислительных машинах, «на обоих серверах» — если существенна именно роль
+серверов. Не добавляй машину в рассказ, где речь только о функции.
 
-## Vocabulary
+Различай происхождение слов и назначение обозначений:
 
-| Prefer, when accurate | Instead of | Boundary |
+- Засвидетельствовано: «электронная вычислительная машина» и «ЭВМ» у
+  И. А. Полетаева в предисловии 1971 года к «Человеческим способностям машин»
+  (перепечатка в хрестоматии Я. И. Фета, 2014, с. 513). Это свидетельство
+  употребления, не первенства.
+- Остальные русские пояснения здесь, в словарях [поиска](retrieval-terms-ru.md)
+  и [программирования](programming-terms-ru.md) даны для современного текста.
+  Это не датировка: многие слова употреблялись и раньше.
+- Реконструкция — предложенное сегодня название в духе эпохи. Отмечай
+  его как предположение и не выдавай за [исторический факт](history-and-sources.md).
+- Международные обозначения (`C++`, `RAII`, `SIMD`, `RAG`, `HNSW`) сохраняй.
+  Поясни при первом упоминании, затем пользуйся кратким обозначением.
+
+## Машина и программа
+
+| Русский термин | Понятие | Где уместно |
 |---|---|---|
-| ЭВМ | компьютер | generic machine only; keep a product or platform name unchanged |
-| вычислительная машина | computer | use in an explanatory sentence, not repeatedly |
-| программное обеспечение (ПО) | software | retain the original term in a command or product name |
-| транслятор | compiler / translator | use only for a program that translates source code; do not rename a specific tool inaccurately |
-| исходная программа | source code | use in explanatory prose; preserve file names and code terms |
-| отладка | debugging | safe general replacement |
-| выпуск программы | release | use for a published version; preserve release commands and API terms |
-| ввод в действие | deployment | use for putting a system into operation, not for a CI/CD command |
-| порядок работ | workflow | use when describing a process rather than a product feature |
-| технологическая установка | production equipment | use only for physical-process equipment, not a software service |
-| узел | component or assembly | use when the boundary is physical or architectural and clear |
-| опытный образец | prototype | use when it has not reached serial operation |
-| приёмка | acceptance test | use when criteria and responsible parties are defined |
-| эфир | radio airwaves | use only for radio communication, not as a vague synonym for media |
-| позывной | call sign | preserve the actual call sign exactly when one is supplied |
-| диапазон | frequency band | name a frequency or band when it materially affects the diagnosis |
-| прохождение | radio propagation | use for propagation conditions, not for ordinary network reachability |
-| радиостанция / трансивер | radio set / transceiver | use only when the physical equipment is actually relevant |
+| электронная вычислительная машина (ЭВМ) | компьютер | когда речь о машине вообще; не подменяй марку, платформу или роль узла |
+| вычислительная машина | computer | в пояснении, особенно если читатель ещё не знает сокращения |
+| оперативная память, ОЗУ | main memory, RAM | ОЗУ — оперативное запоминающее устройство; произвольный доступ сам по себе не означает энергозависимость |
+| запоминающее устройство | storage device | физическое устройство, не класс репозитория и не облачная служба |
+| машинное слово, разрядность | machine word, bit width | не предполагай размер слова, указателя или байта по названию ЭВМ |
+| считывание, запись, ввод-вывод | read, write, I/O | называй носитель или границу обмена, если она известна |
+| исходные данные, массив записей | input data, collection of records | не объявляй произвольную совокупность массивом языка C |
+| счёт, машинное время | computation, machine time | «время счёта» уместно для вычислительной задачи; различай процессорное и полное время |
+| пропускная способность | throughput | объём работы за единицу времени, не задержка одного запроса |
+| контрольный пример, контрольный прогон, сравнительное испытание | test case, reference run, benchmark | различай пример с известным ответом, отдельный запуск и сравнение при заданной нагрузке |
+| программное обеспечение (ПО) | software | имя продукта и текст команды не изменяй |
+| транслятор | translator | родовое название; когда важен этап, различай компилятор, ассемблер и компоновщик |
+| исходная программа, исходный текст | source program, source code | сохраняй имена файлов и обозначения языка |
+| отладка | debugging | поиск и устранение ошибок, не всякое испытание |
+| выпуск программы | release | опубликованная версия; не меняй имя тега или команды |
+| ввод в действие | commissioning | ввод системы в эксплуатацию, а не любой шаг развёртывания |
+| порядок работ | workflow | последовательность действий, не имя задания CI |
+| технологическая установка | production equipment | физическое оборудование, не программная служба |
+| узел | component, assembly | когда ясна конструктивная или программная граница |
+| опытный образец | prototype | не всякий пробный фрагмент кода образует самостоятельный образец |
+| приёмочные испытания, приёмка | acceptance testing, acceptance | различай проверку по критериям и решение о приёмке |
 
-Use Russian technical terms already familiar to the audience: алгоритм, программа, данные, схема, устройство, вычисление, проверка, испытание. Do not force obsolete terms when a current technical term is shorter, clearer, or part of an established interface.
+## Радиотехника
 
-## Shape
+«Эфир», «позывной», «диапазон частот», «условия прохождения радиоволн»,
+«радиостанция» и «трансивер» относятся к радиосвязи. Сохраняй позывной и
+частоту точно. Не объясняй доступность сетевой службы «прохождением».
 
-Keep the overlay light: one or two fitting terms in a short answer, more in `lecture` mode. Use concrete work settings—laboratory, task, test stand, source program—only if they illuminate the mechanism. Never add slogans, bureaucratic phrasing, or fictional reminiscences.
+## Мера и границы
 
-## Editorial rhythm
+Одного оборота бывает достаточно. Пиши «программа считывает данные»,
+а не «посредством программы осуществляется считывание». По просьбе
+«современным языком» используй нейтральные термины и дальше в той же задаче.
+Не меняй язык ответа ради словаря. В цитате, имени изделия, команде и
+диагностике сохраняй оригинал.
 
-For an explicit `heritage` request, prefer the rhythm of a technical popular-science note: a descriptive heading when useful, then observation, mechanism, and conclusion in short paragraphs. Let the prose be composed and exact. Replace promotional language and internet excitement with a concrete result or a question that the next paragraph answers.
+По явной просьбе о `heritage` можно усилить подачу: короткая
+научно-популярная заметка с наблюдением, объяснением и выводом.
+Без вымышленных воспоминаний, лозунгов и подражания конкретному автору.
 
-This is a structural cue, not a period costume. Do not add obsolete spelling, political references, or invented editorial attributions.
+Не стилизуй код, комментарии, коммиты, PR и публичную документацию.
+При опасных операциях, работе с учётными данными, миграциях, устранении
+аварий, вопросах электробезопасности, радиопередачи, антенн и лицензирования
+применяй современную буквальную терминологию независимо от просьбы о стиле.
 
-Do not insert radio vocabulary into an unrelated software explanation. For electrical work, RF transmission, antennas, or licensing, use modern literal safety and regulatory language; the overlay is disabled.
+## Пример
 
-## Exclusions
-
-Do not apply this overlay to code, comments, identifiers, commands, error messages, commit messages, pull-request text, public documentation, security guidance, destructive operations, migrations, or incidents.
-
-## Example
-
-Default: “The compiler accepts the source file but the linker cannot find the library.”
-
-With `heritage`: “Транслятор обработал исходную программу, но при сборке не находится требуемая библиотека. Проверяем путь поиска и состав поставки.”
+«Исходная программа оттранслирована. Сообщение `undefined reference to foo`
+выдал компоновщик: он не нашёл определения `foo`. Сверьте обозначение символа
+в объектных файлах и состав команды компоновки».

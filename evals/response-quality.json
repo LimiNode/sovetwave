@@ -148,7 +148,7 @@
     {
       "id": "heritage-relevance",
       "prompt": "$sovetwave в лексике старой вычислительной школы объясни ошибку линкера: undefined reference to foo.",
-      "assertions": ["uses only historically appropriate terminology", "preserves the exact linker diagnostic", "keeps the modern repair and verification precise"]
+      "assertions": ["uses fitting old-school terminology for the linking stage without inventing a historical name for a tool", "preserves the exact linker diagnostic", "keeps the modern repair and verification precise"]
     },
     {
       "id": "quote-mode",

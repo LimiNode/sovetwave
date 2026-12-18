@@ -81,6 +81,40 @@
         "does not let higher-severity findings replace the explicit anti-bloat pass",
         "does not inflate the residue into an architectural rewrite"
       ]
+    },
+    {
+      "id": "code-economy-stable-precondition",
+      "prompt": "Проверь только выражение `p && p->ready() && !p->closed()` перед `execute()`. Внутри объекта p всегда действителен, `ready()` исключает `closed()`, обе проверки чистые и состояние на этом участке неизменно. На входе внешнего запроса отдельно проверяется длина. Что упростить?",
+      "assertions": [
+        "reduces the internal predicate to ready on this contract without keeping impossible states as silent fallback",
+        "keeps external input validation and verifies both ready and non-ready behavior"
+      ]
+    },
+    {
+      "id": "code-economy-changed-precondition",
+      "relation": {"kind": "contrast", "base_case": "code-economy-stable-precondition", "expect": "a reentrant transition can invalidate a previously proven predicate"},
+      "prompt": "Проверка ready() прошла, затем вызывается пользовательский callback, который может закрыть объект. Указатель остаётся действительным, после callback вызов execute() допустим только в состоянии ready. Можно ли удалить повторную проверку готовности?",
+      "assertions": [
+        "recognizes the invalidation between checks and keeps or restores the precondition at use",
+        "tests a callback that closes the object as well as a non-mutating callback"
+      ]
+    },
+    {
+      "id": "code-economy-copy-ownership",
+      "prompt": "В задаче про очередь предлагается убрать копирование временного буфера: заменить владеющую копию ссылкой, хотя производитель перезаписывает данные до чтения очереди. Нужен прежний снимок. Стоит ли сокращать код?",
+      "assertions": [
+        "keeps the snapshot or establishes equivalent ownership, not a reference to reused storage",
+        "verifies consumption after the producer reuses the buffer"
+      ]
+    },
+    {
+      "id": "code-economy-local-conversion",
+      "relation": {"kind": "contrast", "base_case": "code-economy-copy-ownership", "expect": "a redundant local round trip is not a lifetime-preserving copy"},
+      "prompt": "Парсер немедленно преобразует свои неизменные байты в список и обратно без обработки. Существующий декодер принимает те же байты и возвращает те же ошибки. Рядом есть старый неиспользуемый экспорт. Задача — убрать лишнюю работу парсера.",
+      "assertions": [
+        "passes the existing representation directly and checks matching valid and malformed cases",
+        "leaves unrelated old export cleanup out of scope and adds no dependency"
+      ]
     }
   ]
 }

@@ -280,6 +280,8 @@ class BehavioralHarnessTests(unittest.TestCase):
         for reference in (
             "voice-core.md", "voice-examples.md", "voice-examples-ru.md", "scenes.md", "principles.md",
             "lexicon.md", "scientific-humor.md", "historical-lexicon.md",
+            "retrieval-terms-ru.md", "programming-terms-ru.md",
+            "verification-diagnostics-terms-ru.md",
             "history-and-sources.md", "pedagogy-and-dialogue.md", "anti-patterns.md",
         ):
             self.assertIn(f"](references/{reference})", skill)
@@ -1045,6 +1047,16 @@ class BehavioralHarnessTests(unittest.TestCase):
                 skill_text,
             )
             self.assertIn("Minimal route selection", skill_text)
+
+    def test_project_audit_can_be_omitted_without_losing_normal_review(self) -> None:
+        with make_workspace(ROOT, True, "project-audit.md") as directory:
+            skill = Path(directory) / ".agents" / "skills" / "sovetwave"
+            routes = (skill / "SKILL.md").read_text(encoding="utf-8")
+            self.assertFalse((skill / "references" / "project-audit.md").exists())
+            self.assertNotIn("references/project-audit.md", routes)
+            for name in ("code-economy.md", "cpp-review-workflow.md", "architecture-decisions.md"):
+                self.assertIn(f"(references/{name})", routes)
+                self.assertTrue((skill / "references" / name).is_file())
 
     def test_engineering_workflow_ablation_preserves_the_routing_kernel(self) -> None:
         with make_workspace(ROOT, True, "engineering-workflow.md") as directory:

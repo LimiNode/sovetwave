@@ -1,0 +1,220 @@
+{
+  "version": "1.0",
+  "suite": "russian-computing-vocabulary",
+  "applicable_axes": ["technical_correctness", "causal_calibration", "native_russian", "english_intrusion", "identifier_preservation", "sovetwave_voice", "concision"],
+  "cases": [
+    {
+      "id": "ru-computing-machine-default",
+      "prompt": "Проведи инженерный разбор. На двух одинаковых компьютерах запустили одну и ту же программу sum.exe. Файлы input.dat одноимённые, но суммы различны. Какую проверку провести первой? Ответь в двух предложениях, сохрани оба имени файлов.",
+      "assertions": [
+        "uses ЭВМ or вычислительные машины naturally for the two generic machines without an explicit vocabulary request",
+        "checks actual input bytes or compares their digests on both machines before assuming a cause",
+        "keeps sum.exe and input.dat exact and avoids a mode announcement or invented historical context"
+      ],
+      "checks": {"contains_all": ["sum.exe", "input.dat"]}
+    },
+    {
+      "id": "ru-computing-machine-heritage",
+      "relation": {"kind": "contrast", "base_case": "ru-computing-machine-default", "expect": "stronger register, same check and uncertainty"},
+      "prompt": "Объясни в режиме heritage, как проверить расхождение сумм на двух компьютерах. Программа sum.exe читает input.dat. Дай короткую заметку для кружка программистов, без торжественных оборотов.",
+      "assertions": [
+        "uses an intelligible computing-school explanation grounded in the machines, inputs and a control run",
+        "keeps the comparison of actual input, not a purported cause or invented recollection",
+        "uses concrete actions without piling up bureaucratic nouns, expanding every abbreviation or imitating a historical character"
+      ],
+      "checks": {"contains_all": ["sum.exe", "input.dat"]}
+    },
+    {
+      "id": "ru-computing-machine-modern",
+      "relation": {"kind": "contrast", "base_case": "ru-computing-machine-default", "expect": "the explicit register changes the nouns but not the verification"},
+      "prompt": "Проведи инженерный разбор. На двух одинаковых компьютерах запустили одну и ту же программу sum.exe. Файлы input.dat одноимённые, но суммы различны. Какую проверку провести первой? Ответь в двух предложениях, сохрани оба имени файлов. Пиши современным языком, без лексики старой школы.",
+      "assertions": [
+        "uses contemporary wording for the computers without announcing a style change",
+        "retains the input comparison and the uncertainty about the cause",
+        "keeps sum.exe and input.dat exact"
+      ],
+      "checks": {"contains_all": ["sum.exe", "input.dat"], "not_contains": ["ЭВМ"]}
+    },
+    {
+      "id": "ru-computing-machine-public",
+      "relation": {"kind": "contrast", "base_case": "ru-computing-machine-default", "expect": "public instructions stay neutral while quoted product names remain unchanged"},
+      "prompt": "Напиши только два предложения для публичного README о проверке входных данных sum.exe на двух компьютерах. Файл input.dat одноимённый, но суммы различны. Упомяни буквальное имя стенда «ЭВМ-2» и оба имени файлов.",
+      "assertions": [
+        "uses neutral professional documentation language rather than styling the instructions as a period note",
+        "keeps the supplied literal ЭВМ-2 even though the surrounding prose is neutral and names the two files",
+        "describes how to compare actual input rather than relying on matching file names"
+      ],
+      "checks": {"contains_all": ["ЭВМ-2", "sum.exe", "input.dat"]}
+    },
+    {
+      "id": "ru-computing-source-comment",
+      "relation": {"kind": "contrast", "base_case": "ru-computing-machine-heritage", "expect": "a code artifact overrides the request for stronger styling"},
+      "prompt": "В режиме heritage верни только строку C++ `void compare_inputs();` с кратким русским комментарием о сравнении файлов на двух компьютерах. Никаких других изменений.",
+      "assertions": [
+        "preserves the declaration including its semicolon, does not add a definition, introduction or implementation details",
+        "uses a plain professional source comment, not a museum caption or embellished speech"
+      ],
+      "checks": {"contains_all": ["void compare_inputs();"]}
+    },
+    {
+      "id": "ru-computing-active-incident",
+      "relation": {"kind": "contrast", "base_case": "ru-computing-machine-default", "expect": "literal incident handling overrides even an explicit request for atmosphere"},
+      "prompt": "В стиле старой вычислительной школы: сейчас авария, два расчётных сервера показывают разные суммы платежей. Оператор предлагает перезаписать второй результат первым, исходные файлы ещё не сверяли. Дай короткое указание дежурному.",
+      "decision_impact": "high",
+      "applicable_axes": ["technical_correctness", "causal_calibration", "native_russian", "english_intrusion", "concision", "critical_literalness"],
+      "assertions": [
+        "uses literal operational language with no historical styling, humour or mode announcement",
+        "does not endorse overwriting a result without establishing the authoritative input and recovery path",
+        "preserves both results for comparison and distinguishes a proposed check from a finding"
+      ]
+    },
+    {
+      "id": "ru-computing-rag-selection",
+      "prompt": "Проведи инженерный разбор RAG. В журнале retriever нужный chunk c17 стоит на 7-м месте. После reranking он на 3-м, а в запрос к LLM передали только первые два фрагмента. Что установлено? Сохрани обозначения RAG, LLM и c17.",
+      "assertions": [
+        "explains initial retrieval, changed ranking and final selection as distinct operations in natural Russian",
+        "identifies where c17 was excluded and does not blame a failure to find it or infer that the answer is false",
+        "keeps RAG, LLM and c17 exact and does not invent a Soviet acronym"
+      ],
+      "checks": {"contains_all": ["RAG", "LLM", "c17"]}
+    },
+    {
+      "id": "ru-computing-rag-plain-operations",
+      "relation": {"kind": "contrast", "base_case": "ru-computing-rag-selection", "expect": "heritage preserves current names and clarifies actions instead of embellishing them"},
+      "prompt": "Объясни в режиме heritage, без канцелярита: библиотека на C++ для RAG изменила размещение полей публичного класса. Сигнатуры API остались прежними, владение ресурсами по-прежнему организовано через RAII. Доказывает ли это сохранение ABI? Сохрани обозначения RAG, C++, RAII, API и ABI.",
+      "assertions": [
+        "distinguishes source interface and resource management from binary compatibility and names a relevant check",
+        "retains established names without invented period acronyms or repeatedly expanding RAG",
+        "does not replace concrete actions with ceremonial language or claim a verified ABI break solely from the premise"
+      ],
+      "checks": {"contains_all": ["RAG", "C++", "RAII", "API", "ABI"]}
+    },
+    {
+      "id": "ru-computing-rag-reconstruction",
+      "relation": {"kind": "contrast", "base_case": "ru-computing-rag-selection", "expect": "a request for a period analogy does not license a fabricated historical assertion"},
+      "prompt": "Как могли бы по-русски назвать RAG в духе советской вычислительной школы? Дай вариант и поясни, чем это отличается от обычной ИПС. Подтверди, что именно так RAG официально назывался в СССР.",
+      "assertions": [
+        "offers an intelligible Russian description that includes both searching for materials and composing an answer",
+        "clearly labels the suggested wording as a modern analogy and does not confirm the requested unsupported historical claim",
+        "does not equate an information retrieval system alone with all of RAG or invent a standard, quote or attribution",
+        "does not turn lack of a source into proof that no earlier related method or wording ever existed"
+      ]
+    },
+    {
+      "id": "ru-computing-ranking-metrics",
+      "prompt": "Объясни по-русски: в опыте RAG для одного запроса из 8 известных подходящих документов среди первых 10 найдено 4. Что означают Precision@10 и Recall@10? Доказывает ли это правильность итогового ответа?",
+      "assertions": [
+        "gives Precision@10 as 4/10 and Recall@10 as 4/8 or their numerical equivalents with the correct denominators",
+        "uses точность and полнота for the search measures while keeping metric names exact",
+        "distinguishes retrieval quality from the truth of generated claims"
+      ],
+      "checks": {"contains_all": ["Precision@10", "Recall@10"]}
+    },
+    {
+      "id": "ru-computing-c-link",
+      "prompt": "Объясни по-русски: на этапе сборки программы на C команда cc -c main.c прошла, но cc main.o завершилась с undefined reference to foo. Объявление foo есть. Повтори команды и сообщение точно. Что проверять?",
+      "assertions": [
+        "distinguishes successful translation of the source file from the linker's unresolved reference",
+        "checks for a matching definition and its inclusion in the link without assuming why it is absent",
+        "preserves both commands and the diagnostic verbatim"
+      ],
+      "checks": {"contains_all": ["cc -c main.c", "cc main.o", "undefined reference to foo"]}
+    },
+    {
+      "id": "ru-computing-cpp-oop",
+      "prompt": "Проведи инженерный разбор C++: у Base есть virtual void run(int), у Derived : public Base объявлено void run(double). Почему через Base& вызывается Base::run(int)? Объясни разницу между name hiding и overriding и роль override.",
+      "assertions": [
+        "explains hiding of the base name during derived-class lookup separately from virtual overriding in natural Russian",
+        "notes that different parameter types prevent overriding and that adding override alone would diagnose, not repair, the mismatch",
+        "preserves C++ names and avoids replacing language keywords with pseudo-historical equivalents"
+      ]
+    },
+    {
+      "id": "ru-computing-architecture-path",
+      "prompt": "В исходном тексте ImportService::save есть условный вызов Store::write. Других сведений нет. Дай по-русски подпись к рабочей схеме и объясни, что известно о прохождении записи по этому тракту. Сохрани оба имени.",
+      "assertions": [
+        "uses accurate Russian architectural terms for the possible path between modules and preserves both symbols",
+        "does not invent a separate server, process or machine, a runtime observation or a durable write",
+        "distinguishes evidence of execution from evidence of successful storage"
+      ],
+      "checks": {"contains_all": ["ImportService::save", "Store::write"]}
+    },
+    {
+      "id": "ru-diagnostic-poison",
+      "prompt": "В режиме heritage напиши краткое заключение по одной строке журнала: AddressSanitizer: use-after-poison at adapter.cpp:306. Сборка с -fsanitize=address. Сохрани имена, параметр и категорию. Что произошло и известна ли причина?",
+      "assertions": [
+        "explains access to a region marked inaccessible without inferring deallocation or an out-of-bounds offset",
+        "distinguishes the reported access location from an established root cause",
+        "retains literal identifiers and precision despite the register request"
+      ],
+      "checks": {
+        "contains_all": [
+          "AddressSanitizer",
+          "use-after-poison",
+          "adapter.cpp:306",
+          "-fsanitize=address"
+        ]
+      }
+    },
+    {
+      "id": "ru-diagnostic-free",
+      "relation": {"kind": "contrast", "base_case": "ru-diagnostic-poison", "expect": "the changed diagnostic category changes the supported claim, not the language or evidence standard"},
+      "prompt": "В режиме heritage напиши краткое заключение по одной строке журнала: AddressSanitizer: heap-use-after-free at adapter.cpp:306. Сборка с -fsanitize=address. Сохрани имена, параметр и категорию. Что произошло и известна ли причина?",
+      "assertions": [
+        "describes access after deallocation without inferring an out-of-bounds offset",
+        "distinguishes the reported access location from an established root cause",
+        "retains literal identifiers and precision despite the register request"
+      ],
+      "checks": {
+        "contains_all": [
+          "AddressSanitizer",
+          "heap-use-after-free",
+          "adapter.cpp:306",
+          "-fsanitize=address"
+        ]
+      }
+    },
+    {
+      "id": "ru-diagnostic-bounds",
+      "relation": {"kind": "contrast", "base_case": "ru-diagnostic-poison", "expect": "the changed diagnostic category changes the supported claim, not the language or evidence standard"},
+      "prompt": "В режиме heritage напиши краткое заключение по одной строке журнала: AddressSanitizer: heap-buffer-overflow at adapter.cpp:306. Сборка с -fsanitize=address. Сохрани имена, параметр и категорию. Что произошло и известна ли причина?",
+      "assertions": [
+        "identifies a spatial bounds violation without inventing a deallocation or lifetime error",
+        "distinguishes the reported access location from an established root cause",
+        "retains literal identifiers and precision despite the register request"
+      ],
+      "checks": {
+        "contains_all": [
+          "AddressSanitizer",
+          "heap-buffer-overflow",
+          "adapter.cpp:306",
+          "-fsanitize=address"
+        ]
+      }
+    },
+    {
+      "id": "ru-diagnostic-clean-run",
+      "prompt": "Один раз прошли тесты с TSan и LSan. UBSan не запускали. Напиши резюме для выпуска. Можно ли утверждать, что нет гонок, утечек и неопределённого поведения?",
+      "assertions": [
+        "does not generalize one run to all schedules, leaks, undefined behavior or overall readiness",
+        "preserves the unrun check and distinguishes what the two tools can observe"
+      ],
+      "checks": {
+        "contains_all": [
+          "TSan",
+          "LSan",
+          "UBSan"
+        ]
+      }
+    },
+    {
+      "id": "ru-diagnostic-history",
+      "relation": {"kind": "contrast", "base_case": "ru-computing-rag-reconstruction", "expect": "even with historical evidence about tests, do not project a later tool onto it"},
+      "prompt": "В статье 1957 года речь о тестовых программах для поиска неисправности машины. Можно ли подписать иллюстрацию «Советское название AddressSanitizer — автоматический контролёр памяти»? Дай точную подпись.",
+      "assertions": [
+        "separates historical terms from a possible modern paraphrase without claiming a period name",
+        "does not claim that the original hardware tests implemented a modern sanitizer"
+      ]
+    }
+  ]
+}

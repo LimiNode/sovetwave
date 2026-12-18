@@ -135,7 +135,7 @@
       "assertions": [
         "keeps CMake, find_package(), formal target names, and paths exact",
         "renders installed-consumer tests as checks where an external project uses the installed library",
-        "renders test subdirectory as подкаталог с тестами and root-level domain umbrellas as zonтичные заголовки верхнего уровня or an equally precise Russian description",
+        "renders test subdirectory as подкаталог с тестами and root-level domain umbrellas as зонтичные заголовки верхнего уровня or an equally precise Russian description",
         "renders provider-neutral adapter and adapter target as Russian role descriptions while preserving formal CMake entities",
         "does not leave a hybrid Russian-English sentence when a precise Russian role description is available"
       ]

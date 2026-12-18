@@ -5,6 +5,9 @@ param(
     [ValidateSet('User', 'Repo')]
     [string]$CodexScope = 'User',
     [string]$RepoPath,
+    [ValidateSet('None', 'User', 'Repo')]
+    [string]$OpenCodeScope = 'None',
+    [string]$OpenCodeConfigHome = $env:OPENCODE_CONFIG_DIR,
     [switch]$LegacyCodex,
     [switch]$Force
 )
@@ -27,17 +30,70 @@ elseif ($CodexScope -eq 'Repo') {
     }
     $CodexSkillsHome = Join-Path $resolvedRepoPath '.agents\skills'
 }
-elseif ([string]::IsNullOrWhiteSpace($CodexSkillsHome)) {
+
+if ($OpenCodeScope -eq 'Repo') {
+    if ([string]::IsNullOrWhiteSpace($RepoPath)) { throw '-RepoPath is required when -OpenCodeScope Repo.' }
+    if (-not $resolvedRepoPath) { $resolvedRepoPath = (Resolve-Path -LiteralPath $RepoPath -ErrorAction Stop).Path }
+    if (-not (Test-Path -LiteralPath (Join-Path $resolvedRepoPath '.git'))) {
+        throw "-RepoPath must point to a Git repository: $resolvedRepoPath"
+    }
+}
+if ($CodexScope -eq 'User' -and [string]::IsNullOrWhiteSpace($CodexSkillsHome)) {
     $CodexSkillsHome = Join-Path $HOME '.agents\skills'
 }
 
 if ([string]::IsNullOrWhiteSpace($ClaudeHome)) { $ClaudeHome = Join-Path $HOME '.claude' }
+if ($OpenCodeScope -eq 'User' -and [string]::IsNullOrWhiteSpace($OpenCodeConfigHome)) {
+    $xdgConfigHome = $env:XDG_CONFIG_HOME
+    if ([string]::IsNullOrWhiteSpace($xdgConfigHome)) { $xdgConfigHome = Join-Path $HOME '.config' }
+    $OpenCodeConfigHome = Join-Path $xdgConfigHome 'opencode'
+}
+$openCodeTarget = $null
+if ($OpenCodeScope -eq 'User') {
+    $openCodeTarget = Join-Path $OpenCodeConfigHome 'skills\sovetwave'
+} elseif ($OpenCodeScope -eq 'Repo') {
+    $openCodeTarget = Join-Path $resolvedRepoPath '.opencode\skills\sovetwave'
+}
 
 $targets = @(
     @{ Source = Join-Path $repoRoot 'skills\sovetwave'; Destination = Join-Path $CodexSkillsHome 'sovetwave' },
     @{ Source = Join-Path $repoRoot 'skills\sovetwave'; Destination = Join-Path $ClaudeHome 'skills\sovetwave' },
     @{ Source = Join-Path $repoRoot 'output-styles\sovetwave.md'; Destination = Join-Path $ClaudeHome 'output-styles\sovetwave.md' }
 )
+if ($null -ne $openCodeTarget) {
+    $targets += @{ Source = Join-Path $repoRoot 'skills\sovetwave'; Destination = $openCodeTarget }
+}
+
+function Get-CanonicalTargetPath([string]$Path) {
+    # Use PowerShell's current location, which may differ from the process cwd.
+    $fullPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
+    # Resolve-Path can retain a junction's spelling. Check every component,
+    # including ancestors of a not-yet-created target, before staging anything.
+    for ($current = $fullPath; $current; $current = Split-Path -Parent $current) {
+        try {
+            $attributes = [System.IO.File]::GetAttributes($current)
+        } catch [System.IO.FileNotFoundException], [System.IO.DirectoryNotFoundException] {
+            continue
+        }
+        if ($attributes -band [System.IO.FileAttributes]::ReparsePoint) {
+            throw "Installation target crosses a reparse point: $current. Use the physical path."
+        }
+    }
+    return $fullPath
+}
+
+$canonicalTargets = @($targets | ForEach-Object { Get-CanonicalTargetPath $_.Destination })
+for ($leftIndex = 0; $leftIndex -lt $canonicalTargets.Count; $leftIndex++) {
+    for ($rightIndex = $leftIndex + 1; $rightIndex -lt $canonicalTargets.Count; $rightIndex++) {
+        $left = $canonicalTargets[$leftIndex]
+        $right = $canonicalTargets[$rightIndex]
+        if ($left.Equals($right, [System.StringComparison]::OrdinalIgnoreCase) -or
+            $left.StartsWith($right + [IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase) -or
+            $right.StartsWith($left + [IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase)) {
+            throw "Installation targets overlap: $left and $right"
+        }
+    }
+}
 
 # Preflight every destination before changing any installation target.
 foreach ($target in $targets) {
@@ -79,6 +135,8 @@ try {
         Write-Host "Installed $($target.Destination)"
         $failurePoint = if ($target.Destination -eq (Join-Path $CodexSkillsHome 'sovetwave')) {
             'codex'
+        } elseif ($null -ne $openCodeTarget -and $target.Destination -eq $openCodeTarget) {
+            'opencode'
         } elseif ($target.Source -eq (Join-Path $repoRoot 'output-styles\sovetwave.md')) {
             'claude-style'
         } else {
@@ -108,4 +166,5 @@ foreach ($backup in $backups) {
     catch { Write-Warning "Could not remove backup $($backup.Path): $($_.Exception.Message)" }
 }
 
+if ($OpenCodeScope -ne 'None') { Write-Host "Installed OpenCode skill." }
 Write-Host 'Installed Sovetwave output style. In Claude Code run /config, choose Sovetwave under Output style, then run /clear or start a new session.'
