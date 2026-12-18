@@ -6,6 +6,9 @@
   including retrieval, RAG, C, C++, OOP, architecture, testing, and diagnostics.
 - Added code-economy, systematic debugging, completion, and project-audit
   guidance with conditional routing and negative behavioral coverage.
+- Added conditional architectural-necessity guidance for separating guarantees
+  from mechanisms, tracing requirement origins, resolving design conflicts,
+  comparing guarantee conditions, and accounting for shifted system cost.
 - Added opt-in OpenCode user and repository installation targets.
 - Hardened installer preflight for overlapping targets, junction/reparse paths,
   POSIX symlink leaves, XDG configuration, and handled rollback checks.

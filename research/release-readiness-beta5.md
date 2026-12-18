@@ -3,16 +3,17 @@
 Status: `draft` / readiness review only  
 Prepared: `2026-12-18`
 
-Candidate `main`: `583f53e7f7cabf60d5a93bc39b331c8e3c86901e`.
-Integration PR: #80, based on the qualified candidate
-`4870aa92544c2d29b7553f338c58f60aaba92611`.
+Candidate `main`: `ab6748d841ed3108352e9319273857303b614555`.
+Integration PRs: #80 and #82. PR #82 added the architectural-necessity
+methodology and was merged after its exact-head checks passed.
 
 Included functional PR heads:
 
 - #76 `be4862863bc79e59f6362e7fd7863fd05d2d2a42`;
 - #77 `72a6752fdfeab8b59719af633911985a8f64d7ac`;
 - #78 `347d19882409c7e2634dbcaa2355ea7a5c87bc51`;
-- #79 corrective head `cbb199f081b230365f18967c05e2e4e4b2c28b88`.
+- #79 corrective head `cbb199f081b230365f18967c05e2e4e4b2c28b88`;
+- #82 `06ab09933395256883f5afb07cd8f2219d42ba69`.
 
 PR #72 remains research-only and is not included.
 
@@ -22,7 +23,8 @@ PR #72 remains research-only and is not included.
 Tag creation and GitHub Release publication require a separate authorization.
 
 Beta.5 adds contextual Russian computing vocabulary, code-economy and
-completion guidance, project-audit routing, and opt-in OpenCode installation.
+completion guidance, project-audit routing, architectural-necessity guidance,
+and opt-in OpenCode installation.
 The installer rejects overlapping targets before writing, rejects PowerShell
 reparse-point paths and POSIX symlink replacement leaves, and attempts rollback
 after handled replacement failures. Multi-target installation is not claimed to
@@ -30,10 +32,11 @@ be atomic or crash-safe.
 
 ## Qualification evidence
 
-The merged candidate was checked before integration and again by exact-head CI
-on PR #80 (`https://github.com/LimiNode/sovetwave/actions/runs/50206962584`).
-Post-merge `main` CI succeeded at
-`https://github.com/LimiNode/sovetwave/actions/runs/50207158404`.
+The original candidate was checked before integration on PR #80. PR #82 was
+then checked at exact head by CI
+(`https://github.com/LimiNode/sovetwave/actions/runs/50222307055`) before merge.
+The integrated candidate is qualified by the checks listed below and its
+post-merge CI.
 
 Observed local results on the qualified candidate:
 
@@ -41,11 +44,11 @@ Observed local results on the qualified candidate:
 | --- | --- |
 | Skill metadata and release-independent validation | PASS |
 | Skill Creator quick validation | PASS |
-| Evaluation registry | `35 suites / 338 cases` |
+| Evaluation registry | `35 suites / 350 cases` |
 | Voice-card selector | deterministic 2-card result |
-| Behavioral harness | `121 tests`, OK |
+| Behavioral harness | `124 tests`, OK |
 | Experiment readiness / fixtures / executable oracle / host guard | `12/12`, `11/11`, `7/7`, `20/20` |
-| Full pytest | `224 passed, 41 subtests passed` |
+| Full pytest | `227 passed, 41 subtests passed` |
 | PowerShell installer smoke | PASS |
 | POSIX installer smoke | PASS |
 | `git diff --check` | PASS |
@@ -81,13 +84,13 @@ git archive --format=zip --output=sovetwave-v0.5.0-beta.5.zip HEAD \
   LICENSE README.md CHANGELOG.md docs/sovetwave-cover.png
 ```
 
-It must contain exactly 51 tracked files (directory entries are not counted),
-including 42 under `skills/sovetwave/`, and no top-level `research/`, `evals/`,
+It must contain exactly 52 tracked files (directory entries are not counted),
+including 43 under `skills/sovetwave/`, and no top-level `research/`, `evals/`,
 `tests/`, or `scripts/` directories, nor build, temporary, cache, or worktree
 material. The `skills/sovetwave/scripts/` directory is part of the production
-skill and is intentionally included. The archive rebuilt from the current
-readiness PR head has SHA-256
-`10175ffa00b6b07c914616b0ace1f48dbe3a5c87439c2eb47afbc40c953d7857`.
+skill and is intentionally included. The archive will be rebuilt from the
+exact final release candidate after qualification; its checksum is recorded
+in the final release report, not inferred from an earlier PR head.
 
 ## Limitations
 
