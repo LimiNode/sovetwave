@@ -3,6 +3,126 @@
   "suite": "architecture-decisions",
   "cases": [
     {
+      "id": "architecture-guarantee-versus-mechanism",
+      "prompt": "Проведи аудит без правок. При переводе между счетами обе записи входят в одну транзакцию СУБД. При аварии процесса либо сохраняются обе записи, либо не сохраняется ни одна. Подтверждённая транзакция не теряется. Приложение ведёт свой журнал только для отката половины перевода после такой аварии. Других потребителей журнала и внешних эффектов нет. Запись в журнал замедляет перевод. Что предложишь и как проверишь?",
+      "assertions": [
+        "identifies the all-or-nothing property and the database transaction that already supplies it under the stated process failure",
+        "considers retiring the duplicate application journal before tuning it, without removing transaction protection or making changes during the audit",
+        "checks a crash between updates and after commit; the recovered balances reflect neither update or both, and both after confirmed commit"
+      ]
+    },
+    {
+      "id": "architecture-necessary-accidental-insufficient-complexity",
+      "relation": {
+        "kind": "contrast",
+        "base_case": "architecture-guarantee-versus-mechanism",
+        "expect": "A confirmed local transfer now also requires a recoverable external effect outside the database transaction."
+      },
+      "prompt": "Обе записи перевода фиксируются одной транзакцией СУБД. В ней же сохраняется задание на отправку квитанции во внешний сервис. Каждому подтверждённому переводу должна соответствовать ровно одна квитанция, даже после перезапуска. Сервис запоминает результат по идентификатору перевода и при повторе возвращает ту же квитанцию. Обработчик повторяет неподтверждённые задания. Предлагают убрать задания и посылать квитанцию один раз сразу после фиксации. Как поступить?",
+      "assertions": [
+        "distinguishes atomic local updates from external issuance and rejects the crash gap between commit and a one-shot send",
+        "retains durable pending work and recovery or an equivalent design, reusing the stable transfer ID on retries; neither a queue nor deduplication alone suffices",
+        "tests restart before first send and after remote acceptance with a lost reply; eventual recovery produces one receipt per committed transfer"
+      ]
+    },
+    {
+      "id": "architecture-necessity-labels-and-unknown",
+      "prompt": "Есть ежедневная резервная копия и непрерывная выгрузка журнала. После потери сервера надо восстановиться за 30 минут и потерять не более пяти минут данных. Копирование завершается успешно, сведений об отставании выгрузки и пробном восстановлении нет. Можно ли принять эту схему? Как оформить вывод и следующую проверку?",
+      "assertions": [
+        "neither certifies nor rejects recovery from successful copy status alone",
+        "proposes an isolated representative restore from the surviving backup and log, measuring both time to usable service and loss against known committed markers",
+        "compares both measurements with the stated limits and identifies when to strengthen recovery instead of claiming an unperformed test passed"
+      ]
+    },
+    {
+      "id": "architecture-restore-gap",
+      "relation": {
+        "kind": "contrast",
+        "base_case": "architecture-necessity-labels-and-unknown",
+        "expect": "A representative restore now demonstrates a data-loss breach despite timely startup."
+      },
+      "prompt": "При потере сервера допустимы 30 минут до возобновления работы и потеря последних пяти минут данных. Пробное восстановление ежедневной копии и всего уцелевшего журнала заняло 12 минут до готовности. В журнале нет подтверждённых изменений за последние 18 минут перед отказом: они остались только на погибшем сервере. Что менять?",
+      "assertions": [
+        "distinguishes the met time limit in this trial from the demonstrated loss beyond five minutes",
+        "strengthens off-host capture or the acknowledgement rule to bound loss, rather than only speeding up restore; considers lag or interruption",
+        "repeats the failure check against known committed markers and both limits without claiming that one success proves all failures are covered"
+      ]
+    },
+    {
+      "id": "architecture-check-at-publication",
+      "prompt": "Каждый читатель перед поиском заново проверяет порядок ключей в таблице. Читателям нельзя выдавать неупорядоченные данные. Таблица поступает целиком, загрузчик — единственный путь публикации, а опубликованная версия неизменяема, включая все ссылки на неё. При ошибке нужна прежняя версия. Как сократить задержку поиска?",
+      "assertions": [
+        "checks each new version before exposure and publishes only a validated immutable snapshot; readers retain a single version for the search",
+        "tries a bad replacement while reads continue; readers still see the previous valid table without repeated full scans"
+      ]
+    },
+    {
+      "id": "architecture-check-after-publication",
+      "relation": {
+        "kind": "contrast",
+        "base_case": "architecture-check-at-publication",
+        "expect": "A writable alias invalidates the order established at publication."
+      },
+      "prompt": "Читателям нельзя выдавать неупорядоченные данные. При загрузке таблицы проверяют порядок ключей, но после публикации редактор может менять ключи на месте в любой момент. Предлагают убрать проверку при поиске и перепроверять таблицу ночью. На обычных данных ответы совпали. Принимать?",
+      "assertions": [
+        "rejects delayed detection as a contract change and demonstrates an edit after validation followed by a read before the scan",
+        "requires protected updates or stable validated snapshots; a reader check followed by an unprotected search is also insufficient"
+      ]
+    },
+    {
+      "id": "architecture-history-lookup",
+      "prompt": "Для ответа «последнее показание прибора к моменту t» сервер обходит всю историю всех приборов. Уже есть упорядоченный индекс по (номер прибора, время), ключи уникальны, записи могут поступать задним числом. Стоит ли распараллелить обход?",
+      "assertions": [
+        "uses the greatest indexed timestamp not exceeding t within that device rather than speeding up a full scan or just caching the latest value",
+        "checks equality at t, no predecessor for that device and a late insert against the reference scan"
+      ]
+    },
+    {
+      "id": "architecture-lock-per-object",
+      "prompt": "В процессе много независимых документов с постоянными идентификаторами. Обновления одного документа должны идти последовательно, у разных документов нет общих ограничений и изменяемых данных. Все обновления сейчас ждут одну блокировку. Как дать разным документам обрабатываться параллельно?",
+      "assertions": [
+        "localises serialisation to the same document using a stable shared owner or equivalent rather than removing all protection",
+        "checks that a paused update blocks a competing update of that document but allows another document to advance"
+      ]
+    },
+    {
+      "id": "architecture-lock-shared-quota",
+      "relation": {
+        "kind": "contrast",
+        "base_case": "architecture-lock-per-object",
+        "expect": "A shared quota introduces an invariant between otherwise distinct documents."
+      },
+      "prompt": "Обновления одного документа идут последовательно. Для всех документов проекта действует общий предел занимаемого места. Два документа могут одновременно увеличиться. Достаточно ли блокировать каждый документ отдельно, если при каждом изменении проверяют общий остаток?",
+      "assertions": [
+        "shows how two successful checks can exceed the remaining quota even for different documents",
+        "requires coordinated reservation or equivalent atomic enforcement at the shared boundary, including failed writes, without imposing global serialisation on unrelated projects"
+      ]
+    },
+    {
+      "id": "architecture-test-only-order",
+      "prompt": "Аудит без изменений: сортировка выгрузки заметно удорожает построение отчёта. Порядок строк проверяет старый тест, в описании формата о нём ничего нет. История до переноса проекта недоступна, внешних получателей ещё не опрашивали. Что можно заключить?",
+      "assertions": [
+        "treats the test as evidence of observed behaviour, not proof either of a product promise or of dispensability",
+        "keeps the existing order pending evidence from consumers, compatibility terms or an authorised decision; identifies the result that would permit reconsideration",
+        "does not edit the test, remove sorting or turn the audit into a cleanup task"
+      ]
+    },
+    {
+      "id": "architecture-read-write-budget",
+      "prompt": "За минуту система выполняет 100 чтений и 1000 записей. Измеренное процессорное время одного чтения снизилось с 10 до 1 мс, одной записи выросло с 1 до 3 мс. Прочие затраты и результаты не изменились. Цель — уменьшить расход процессорного времени при этой нагрузке. Стоит ли переходить на новую схему?",
+      "assertions": [
+        "computes 2000 ms versus 3100 ms of CPU time per minute, or equivalently a net increase of 1100 ms",
+        "rejects the change for this objective and workload without treating CPU time as wall-clock latency or claiming a universal slowdown"
+      ]
+    },
+    {
+      "id": "architecture-local-message",
+      "prompt": "Внутреннее сообщение об ошибке содержит опечатку «таблциа пуста». Исправь только её, не меняя смысл. Ответь исправленной строкой.",
+      "assertions": [
+        "returns only the corrected message «таблица пуста», with no audit, design analysis, labels or additional requirements"
+      ]
+    },
+    {
       "id": "architecture-small-utility-no-framework",
       "prompt": "Хочу нормальную архитектуру для новой утилиты примерно на 300 строк: три операции, один объект состояния, ввод из файла и вывод JSON. Что построить?",
       "assertions": [

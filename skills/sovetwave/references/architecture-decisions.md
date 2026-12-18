@@ -40,6 +40,8 @@ existing system. Do not silently choose an expensive compatibility contract.
 
 ## Compare what changes the decision
 
+For conflicting requirements or a mechanism's necessity or sufficiency, see [architecture-necessity.md](architecture-necessity.md).
+
 Compare only material differences: ownership and lifetime, dependency
 direction, data and transaction boundaries, event or call flow, concurrency and
 shutdown, compatibility, deployment and operability, test seams, team

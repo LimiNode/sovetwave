@@ -7,6 +7,23 @@ import re
 import json
 import sys
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+
+def validate_links(skill_dir: Path) -> int:
+    """Check inline file links in the kernel and its references, not web URLs or anchors."""
+    root = skill_dir.resolve()
+    errors = 0
+    for source in [root / "SKILL.md", *sorted((root / "references").rglob("*.md"))]:
+        for href in re.findall(r"\]\(([^)\s]+)\)", source.read_text(encoding="utf-8")):
+            link = urlsplit(href)
+            if link.scheme or link.netloc or not link.path:
+                continue
+            target = (source.parent / unquote(link.path)).resolve()
+            if not target.is_relative_to(root) or not target.is_file():
+                print(f"{source.relative_to(root)}: invalid local skill link: {href}", file=sys.stderr)
+                errors += 1
+    return errors
 
 
 def main() -> int:
@@ -21,12 +38,7 @@ def main() -> int:
     if not match or not re.search(r"^name:\s*[^\s]+", match.group(1), flags=re.MULTILINE) or not re.search(r"^description:\s*\S+", match.group(1), flags=re.MULTILINE):
         print("SKILL.md must begin with name and description frontmatter", file=sys.stderr)
         return 1
-    errors = 0
-    for relative in re.findall(r"\]\((references/[^)#]+)\)", text):
-        target = skill_dir / relative
-        if not target.is_file():
-            print(f"Missing referenced skill resource: {relative}", file=sys.stderr)
-            errors += 1
+    errors = validate_links(skill_dir)
 
     # Release metadata is checked only by an explicitly requested release
     # validation; intermediate stacked PRs may legitimately precede the bump.
