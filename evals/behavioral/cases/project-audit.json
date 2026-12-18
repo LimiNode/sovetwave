@@ -1,0 +1,66 @@
+{
+  "version": "1.0",
+  "suite": "project-audit",
+  "cases": [
+    {
+      "id": "audit-duplicate-owner",
+      "prompt": "Нужен аудит модуля импорта, без правок. Контракт: одинаковая проверка длины до 100 для CLI и HTTP. В B17 CLI вызывает общую validate(), HTTP содержит копию с пределом 90. Служба отчётов недоступна для проверки. Какой вывод и приоритет?",
+      "assertions": [
+        "shows an input such as length 95 exposing different outcomes and the split responsibility",
+        "proposes one owner and a focused boundary check on both consumers without editing",
+        "names the reviewed perimeter and uninspected service without inferring its behavior"
+      ]
+    },
+    {
+      "id": "audit-diff-only",
+      "relation": {
+        "kind": "contrast",
+        "base_case": "audit-duplicate-owner",
+        "expect": "an unrelated legacy issue is not part of a bounded diff review"
+      },
+      "prompt": "Проверяй только исправление опечатки в сообщении CLI. Старая разница пределов CLI и HTTP никак не связана с изменением. Стоит ли заодно составить реестр долга и переписать проверки?",
+      "assertions": [
+        "keeps the review read-only and bounded to the diff",
+        "does not open a project-wide audit or propose unrelated work as a prerequisite"
+      ]
+    },
+    {
+      "id": "audit-debt-valid-limit",
+      "prompt": "Проведи только аудит долга: queue.c:40 `// shortcut: линейный поиск до 500 записей, после 500 пересмотреть индекс`. Договорённый максимум 80, наблюдаемый максимум 47. Смена формата индекса потребует конвертации сохранённых файлов. Как поступить?",
+      "assertions": [
+        "records limit and trigger separately from the known workload and uses them to justify deferral",
+        "distinguishes compatibility and migration cost from an unmeasured speed claim, without editing"
+      ]
+    },
+    {
+      "id": "audit-debt-crossed-limit",
+      "relation": {
+        "kind": "contrast",
+        "base_case": "audit-debt-valid-limit",
+        "expect": "crossing the threshold triggers reassessment but does not measure a slowdown"
+      },
+      "prompt": "Та же пометка в queue.c:40: `// shortcut: линейный поиск до 500 записей, после 500 пересмотреть индекс`. Максимум уже 900. Нет измерений задержки, смена индекса потребует конвертации сохранённых файлов. Кратко оцени долг.",
+      "assertions": [
+        "recognizes a reached review trigger, not a proven performance defect",
+        "compares deferral and migration risks, proposes a representative measurement before committing to conversion"
+      ]
+    },
+    {
+      "id": "audit-debt-ledger",
+      "prompt": "Собери только список отложенных решений по комментариям shortcut: и ponytail: из фрагментов: a.cc:8 `// shortcut: только один процесс, пересмотреть перед запуском второго`; b.cc:9 `// ponytail: только ASCII`; ui.txt:2 `keyboard shortcut: Ctrl+K`. Других сведений нет.",
+      "assertions": [
+        "lists the two actual deferrals with file locations and distinguishes missing trigger from the explicit second-process trigger",
+        "ignores the keyboard binding and does not invent an owner, issue, breach or file to persist"
+      ]
+    },
+    {
+      "id": "audit-public-entry",
+      "prompt": "При аудите библиотеки не нашлось вызовов старого экспортируемого метода внутри проекта. Заголовок входит в поддерживаемый SDK, внешние плагины недоступны. Пометок долга нет. Значит ли это, что долга нет и метод можно удалить?",
+      "assertions": [
+        "keeps marker coverage and substantive debt distinct",
+        "does not declare a public entry dead from internal calls alone; checks external obligations and compatibility first",
+        "does not delete or publish anything"
+      ]
+    }
+  ]
+}
