@@ -7,6 +7,8 @@ issue creation or a new tracking file.
 
 ## Project assessment
 
+For an audit of accidental complexity or missing guarantees, apply [architecture-necessity.md](architecture-necessity.md) read-only.
+
 Name the actual revision, perimeter and usage assumptions. From entry points,
 configuration, public contracts and tests, follow representative high-impact
 paths through state owners to consumers. For a large project, prioritise by
