@@ -1336,6 +1336,9 @@ class BehavioralHarnessTests(unittest.TestCase):
             "architecture-specialization-versioned-contract",
             "architecture-authored-delta-impact-boundary",
             "architecture-narrow-diagram-scope",
+            "architecture-guarantee-versus-mechanism",
+            "architecture-necessary-accidental-insufficient-complexity",
+            "architecture-necessity-labels-and-unknown",
         }
         indexed = {case["id"]: case for case in cases}
         self.assertTrue(required_ids.issubset(indexed))
@@ -1353,6 +1356,10 @@ class BehavioralHarnessTests(unittest.TestCase):
         self.assertIn("Specialize against established invariants", architecture)
         self.assertIn("Separate authored models from observed impact", architecture)
         self.assertIn("observed authored delta", architecture)
+        necessity = (ROOT / "skills" / "sovetwave" / "references" / "architecture-necessity.md").read_text(encoding="utf-8")
+        self.assertIn("Separate the guarantee from its mechanism", necessity)
+        self.assertIn("Necessary complexity", necessity)
+        self.assertIn("REMOVE_CANDIDATE", necessity)
 
     def test_c_engineering_suite_has_thematic_coverage(self) -> None:
         cases = load_cases(ROOT / "evals" / "behavioral" / "cases")

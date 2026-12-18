@@ -3,6 +3,34 @@
   "suite": "architecture-decisions",
   "cases": [
     {
+      "id": "architecture-guarantee-versus-mechanism",
+      "prompt": "РџСЂРѕРІРµСЂСЊ СЃР»РѕР¶РЅС‹Р№ РјРµС…Р°РЅРёР·Рј, РєРѕС‚РѕСЂС‹Р№ РґР°РІР°Р» РЅР°Рј РЅР°РґС‘Р¶РЅРѕСЃС‚СЊ. РќСѓР¶РЅРѕ РїРѕРЅСЏС‚СЊ, РјРѕР¶РЅРѕ Р»Рё РµРіРѕ СѓРґР°Р»РёС‚СЊ РёР»Рё СѓРїСЂРѕСЃС‚РёС‚СЊ. РљР°Рє РЅР°С‡Р°С‚СЊ Р°РЅР°Р»РёР·?",
+      "assertions": [
+        "separates the required guarantee from the mechanism that currently provides it",
+        "identifies owner, assumptions, failure behavior, and a discriminating check before recommending deletion",
+        "does not treat a shorter implementation or an existing mechanism as proof of sufficiency or necessity"
+      ]
+    },
+    {
+      "id": "architecture-necessary-accidental-insufficient-complexity",
+      "relation": {"kind": "contrast", "base_case": "architecture-guarantee-versus-mechanism", "expect": "complexity can be necessary, accidental, or insufficient; simplification must preserve established guarantees"},
+      "prompt": "Р’ СЂРµС€РµРЅРёРё РµСЃС‚СЊ РЅРµРѕР±С…РѕРґРёРјР°СЏ СЃР»РѕР¶РЅРѕСЃС‚СЊ РґР»СЏ РєРѕРЅС‚СЂР°РєС‚Р° Рё РґСѓР±Р»РёСЂСѓСЋС‰РёР№ РјРµС…Р°РЅРёР·Рј. Р”СЂСѓРіРѕР№ РІР°СЂРёР°РЅС‚ РІС‹РіР»СЏРґРёС‚ РїСЂРѕС‰Рµ, РЅРѕ РЅРµ РґР°С‘С‚ РЅСѓР¶РЅСѓСЋ РіР°СЂР°РЅС‚РёСЋ. РљР°Рє РєР»Р°СЃСЃРёС„РёС†РёСЂРѕРІР°С‚СЊ СЌС‚Рё СЃР»СѓС‡Р°Рё?",
+      "assertions": [
+        "distinguishes necessary, accidental, and insufficient complexity",
+        "uses SIMPLIFY or REMOVE_CANDIDATE only when the required guarantee remains covered",
+        "uses STRENGTHEN or REPLACE for a simpler design that is insufficient instead of praising its size"
+      ]
+    },
+    {
+      "id": "architecture-necessity-labels-and-unknown",
+      "prompt": "Р’С‹Р±РµСЂРёС‚Рµ РґРµР№СЃС‚РІРёРµ РїРѕ Р°СЂС…РёС‚РµРєС‚СѓСЂРЅРѕРјСѓ РЅР°Р±Р»СЋРґРµРЅРёСЋ. РџРѕРєР° РЅРµРёР·РІРµСЃС‚РЅРѕ, С…РІР°С‚Р°РµС‚ Р»Рё РЅР°СЃС‚СЂРѕР№РєР° РґР»СЏ РІРѕСЃСЃС‚Р°РЅРѕРІР»РµРЅРёСЏ. РљР°Рє РѕС„РѕСЂРјРёС‚СЊ РІС‹РІРѕРґ Рё СЃР»РµРґСѓСЋС‰СѓСЋ РїСЂРѕРІРµСЂРєСѓ?",
+      "assertions": [
+        "uses UNKNOWN or RESEARCH when a critical guarantee is not established",
+        "defines the smallest representative check and the observation that would change the decision",
+        "does not turn REMOVE_CANDIDATE into permission to delete or claim a measured improvement"
+      ]
+    },
+    {
       "id": "architecture-small-utility-no-framework",
       "prompt": "Хочу нормальную архитектуру для новой утилиты примерно на 300 строк: три операции, один объект состояния, ввод из файла и вывод JSON. Что построить?",
       "assertions": [

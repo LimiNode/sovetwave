@@ -95,6 +95,11 @@ Failure of a storage or durability property does not by itself prove that
 services must be split. Establish the storage decision first; discuss service
 topology separately against its own measured boundary and operational contract.
 
+When the question is whether an existing mechanism is necessary or sufficient,
+load [architectural-necessity.md](architecture-necessity.md). It defines the
+guarantee-versus-mechanism distinction and bounded decision labels; this
+document remains the owner of broader architecture choice and scope.
+
 ## Refuse architecture inflation
 
 A small utility may need only separated input, operation, and output. A new
