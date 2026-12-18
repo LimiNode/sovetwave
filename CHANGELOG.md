@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.5.0-beta.5 — 2026-12-18
+
+- Added contextual Russian computing vocabulary for low-risk explanations,
+  including retrieval, RAG, C, C++, OOP, architecture, testing, and diagnostics.
+- Added code-economy, systematic debugging, completion, and project-audit
+  guidance with conditional routing and negative behavioral coverage.
+- Added opt-in OpenCode user and repository installation targets.
+- Hardened installer preflight for overlapping targets, junction/reparse paths,
+  POSIX symlink leaves, XDG configuration, and handled rollback checks.
+
+This prerelease reports structural and installer verification only. It does not
+claim measured model improvement, universal host enforcement, or completion of
+the research-only evaluation in PR #72. OpenCode file installation was tested;
+discovery by the OpenCode CLI was not checked where that CLI was unavailable.
+
 ## v0.5.0-beta.4 — 2026-11-12
 
 - Added constructive C++ invariant guidance for state modeling, owner-thread
