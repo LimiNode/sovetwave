@@ -280,6 +280,8 @@ class BehavioralHarnessTests(unittest.TestCase):
         for reference in (
             "voice-core.md", "voice-examples.md", "voice-examples-ru.md", "scenes.md", "principles.md",
             "lexicon.md", "scientific-humor.md", "historical-lexicon.md",
+            "retrieval-terms-ru.md", "programming-terms-ru.md",
+            "verification-diagnostics-terms-ru.md",
             "history-and-sources.md", "pedagogy-and-dialogue.md", "anti-patterns.md",
         ):
             self.assertIn(f"](references/{reference})", skill)

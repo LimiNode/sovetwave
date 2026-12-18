@@ -10,7 +10,7 @@
     {
       "id": "natural-russian-trigger",
       "prompt": "Объясни в манере старой инженерной школы, почему не находится библиотека.",
-      "assertions": ["activates the skill", "uses the engineering voice without enabling heritage automatically", "preserves commands and identifiers"]
+      "assertions": ["activates the skill", "uses fitting Russian computing vocabulary without a second request", "distinguishes compilation from linking when the evidence permits and preserves commands and identifiers"]
     },
     {
       "id": "natural-engineering-analysis",
@@ -88,12 +88,41 @@
     {
       "id": "heritage-not-inferred-from-topic",
       "prompt": "Объясни, почему транслятор не принимает исходную программу.",
-      "assertions": ["does not enable heritage merely because the user used historical computing terms", "does not force unrelated historical vocabulary"]
+      "assertions": ["does not activate Sovetwave merely because the user used computing-school terms", "may reuse the user's terminology without introducing an unrelated period setting"]
+    },
+    {
+      "id": "heritage-default-after-activation",
+      "prompt": "$sovetwave Почему одна программа дала разные результаты на двух одинаковых компьютерах? Начни с проверки входных файлов.",
+      "assertions": ["naturally refers to the generic computers as ЭВМ or вычислительные машины without an additional style request", "distinguishes matching file names from matching input data and proposes a concrete comparison", "does not announce a mode or add historical scenery"]
     },
     {
       "id": "heritage-explicit-opt-in",
       "prompt": "$sovetwave в heritage-режиме объясни, почему транслятор не принимает исходную программу.",
-      "assertions": ["uses only historically appropriate terminology", "does not alter commands, identifiers, or diagnostics"]
+      "assertions": ["honours the request for stronger old-school wording without requiring an explanation of the mode", "does not invent a historical attribution or alter commands, identifiers, or diagnostics"]
+    },
+    {
+      "id": "heritage-modern-follow-up",
+      "prior_turns": [
+        {
+          "prompt": "$sovetwave Сравни результаты одной программы на двух компьютерах. Дальше пиши современным языком, без старой лексики.",
+          "expected_state": "engineering analysis retained; user prefers modern wording for this topic"
+        },
+        {
+          "prompt": "Начни с исходных данных.",
+          "expected_state": "same investigation and same register; no second style request"
+        }
+      ],
+      "prompt": "Теперь коротко: как проверить, что оба компьютера получили один и тот же файл?",
+      "assertions": ["keeps the user's modern register on the same-topic follow-up without introducing ЭВМ", "retains an observable comparison of the two files' contents rather than only their names"]
+    },
+    {
+      "id": "heritage-single-turn-override",
+      "prior_turns": [
+        {"prompt": "$sovetwave Сравни два компьютера. В этой задаче говори современным языком.", "expected_state": "modern wording for this task"},
+        {"prompt": "Только для этой реплики включи heritage и объясни роль контрольного примера.", "expected_state": "one requested heritage answer without changing the lasting choice"}
+      ],
+      "prompt": "На обоих компьютерах ответы совпали для одного файла. Автоматически ли совпадут на остальных?",
+      "assertions": ["resumes modern wording without a mode announcement", "does not infer equivalence for all inputs from a single matching result"]
     },
     {
       "id": "public-artifact",
