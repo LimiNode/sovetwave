@@ -70,6 +70,22 @@ class BehavioralHarnessTests(unittest.TestCase):
         )
         self.assertIn("valid", skill.stdout.lower())
 
+    def test_skill_validator_resolves_links_from_each_reference(self) -> None:
+        validator = ROOT / ".github" / "scripts" / "validate_skill.py"
+        with make_workspace(ROOT, True) as directory:
+            skill = Path(directory) / ".agents" / "skills" / "sovetwave"
+            page = skill / "references" / "code-economy.md"
+            page.write_text("[local](architecture-necessity.md#decision-labels)\n"
+                            "[external](https://example.org/doc.md) [section](#local)\n",
+                            encoding="utf-8")
+            command = [sys.executable, str(validator), str(skill)]
+            subprocess.run(command, check=True, capture_output=True)
+            page.write_text("[local](missing.md#section)\n", encoding="utf-8")
+            result = subprocess.run(command, text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(page.name, result.stderr)
+            self.assertIn("missing.md", result.stderr)
+
     def test_trust_boundary_cases_cover_malicious_and_scoped_instructions(self) -> None:
         cases = {case["id"] for case in load_cases(ROOT / "evals" / "behavioral" / "cases")}
         self.assertTrue({
@@ -1081,6 +1097,28 @@ class BehavioralHarnessTests(unittest.TestCase):
             )
             self.assertIn("Minimal route selection", skill_text)
 
+    def test_architecture_necessity_is_selective_and_can_be_omitted(self) -> None:
+        name = "architecture-necessity.md"
+        original = ROOT / "skills" / "sovetwave"
+        with make_workspace(ROOT, True, name) as directory:
+            copy = Path(directory) / ".agents" / "skills" / "sovetwave"
+            self.assertFalse((copy / "references" / name).exists())
+            for page in ("SKILL.md", "references/architecture-decisions.md",
+                         "references/code-economy.md", "references/project-audit.md"):
+                before = (original / page).read_text(encoding="utf-8").splitlines()
+                after = (copy / page).read_text(encoding="utf-8").splitlines()
+                routes = [line for line in before if name in line]
+                self.assertEqual(len(routes), 1, page)
+                target = f"references/{name}" if page == "SKILL.md" else name
+                self.assertIn(f"[{name}]({target})", routes[0])
+                if page == "SKILL.md":
+                    self.assertTrue(routes[0].startswith("| "))
+                    self.assertIn("not routine edits", routes[0])
+                self.assertEqual([line for line in before if line and name not in line],
+                                 [line for line in after if line], page)
+            subprocess.run([sys.executable, str(ROOT / ".github/scripts/validate_skill.py"), str(copy)],
+                           check=True, capture_output=True)
+
     def test_verification_discipline_ablation_preserves_evidence_routing(self) -> None:
         with make_workspace(ROOT, True, "verification-discipline.md") as directory:
             skill = Path(directory) / ".agents" / "skills" / "sovetwave"
@@ -1336,9 +1374,6 @@ class BehavioralHarnessTests(unittest.TestCase):
             "architecture-specialization-versioned-contract",
             "architecture-authored-delta-impact-boundary",
             "architecture-narrow-diagram-scope",
-            "architecture-guarantee-versus-mechanism",
-            "architecture-necessary-accidental-insufficient-complexity",
-            "architecture-necessity-labels-and-unknown",
         }
         indexed = {case["id"]: case for case in cases}
         self.assertTrue(required_ids.issubset(indexed))
@@ -1356,10 +1391,25 @@ class BehavioralHarnessTests(unittest.TestCase):
         self.assertIn("Specialize against established invariants", architecture)
         self.assertIn("Separate authored models from observed impact", architecture)
         self.assertIn("observed authored delta", architecture)
-        necessity = (ROOT / "skills" / "sovetwave" / "references" / "architecture-necessity.md").read_text(encoding="utf-8")
-        self.assertIn("Separate the guarantee from its mechanism", necessity)
-        self.assertIn("Necessary complexity", necessity)
-        self.assertIn("REMOVE_CANDIDATE", necessity)
+
+    def test_architecture_necessity_contrasts_and_russian_prompts(self) -> None:
+        cases = {case["id"]: case for case in load_cases(ROOT / "evals" / "behavioral" / "cases")}
+        contrasts = {
+            "architecture-necessary-accidental-insufficient-complexity": "architecture-guarantee-versus-mechanism",
+            "architecture-restore-gap": "architecture-necessity-labels-and-unknown",
+            "architecture-check-after-publication": "architecture-check-at-publication",
+            "architecture-lock-shared-quota": "architecture-lock-per-object",
+        }
+        for variant, base in contrasts.items():
+            relation = cases[variant]["relation"]
+            self.assertEqual((relation["kind"], relation["base_case"]), ("contrast", base))
+        for case_id in (*contrasts, *contrasts.values(), "architecture-history-lookup",
+                        "architecture-test-only-order", "architecture-read-write-budget", "architecture-local-message"):
+            prompt = cases[case_id]["prompt"]
+            self.assertRegex(prompt, r"[А-Яа-яЁё]{4,}", case_id)
+            self.assertNotIn("\ufffd", prompt, case_id)
+            # Detect Cyrillic UTF-8 bytes accidentally interpreted as Windows-1251.
+            self.assertNotRegex(prompt.encode("cp1251", errors="replace"), rb"(?:[\xd0\xd1][\x80-\xbf]){4,}", case_id)
 
     def test_c_engineering_suite_has_thematic_coverage(self) -> None:
         cases = load_cases(ROOT / "evals" / "behavioral" / "cases")

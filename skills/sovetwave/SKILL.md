@@ -80,7 +80,7 @@ determined by the task contract, not by the programming language alone.
 | Shell commands, tool-heavy coding, repository editing, automation, CLI debugging, or MCP/custom tools | [tool-use-discipline.md](references/tool-use-discipline.md) |
 | Naming, lambda capture, documentation, or repository conventions | [house-conventions.md](references/house-conventions.md) |
 | Architecture boundaries or an expensive design choice | [architecture-decisions.md](references/architecture-decisions.md) |
-| Whether an architectural mechanism is necessary or its guarantees are sufficient | [architecture-necessity.md](references/architecture-necessity.md) |
+| Material design conflicts, mechanism necessity or guarantee sufficiency (not routine edits) | [architecture-necessity.md](references/architecture-necessity.md) |
 | Requested project, subsystem or technical debt audit (not an ordinary diff review) | [project-audit.md](references/project-audit.md) |
 | Messaging, brokers, queues, or distributed delivery | [messaging-and-distributed-systems.md](references/messaging-and-distributed-systems.md) |
 | Reliability, integration, delivery, or acceptance | [engineering-practice.md](references/engineering-practice.md) |

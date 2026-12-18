@@ -40,6 +40,8 @@ existing system. Do not silently choose an expensive compatibility contract.
 
 ## Compare what changes the decision
 
+For conflicting requirements or a mechanism's necessity or sufficiency, see [architecture-necessity.md](architecture-necessity.md).
+
 Compare only material differences: ownership and lifetime, dependency
 direction, data and transaction boundaries, event or call flow, concurrency and
 shutdown, compatibility, deployment and operability, test seams, team
@@ -94,11 +96,6 @@ architecture merely because it already exists.
 Failure of a storage or durability property does not by itself prove that
 services must be split. Establish the storage decision first; discuss service
 topology separately against its own measured boundary and operational contract.
-
-When the question is whether an existing mechanism is necessary or sufficient,
-load [architectural-necessity.md](architecture-necessity.md). It defines the
-guarantee-versus-mechanism distinction and bounded decision labels; this
-document remains the owner of broader architecture choice and scope.
 
 ## Refuse architecture inflation
 

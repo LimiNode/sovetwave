@@ -49,6 +49,7 @@ FAILED_STATUSES = frozenset({"failed", "invalid_empty_response", "timeout"})
 THEMATIC_REFERENCES = frozenset({
     "agent-instructions.md",
     "architecture-decisions.md",
+    "architecture-necessity.md",
     "c-engineering.md",
     "code-economy.md",
     "cpp-callback-async-lifetime.md",
@@ -431,6 +432,16 @@ def disable_reference(skill_dir: Path, reference_name: str) -> None:
     if len(retained) == len(lines):
         raise ValueError(f"{reference_name!r} is not a conditional reference in {skill_file}")
     skill_file.write_text("".join(retained), encoding="utf-8")
+    if reference_name == "architecture-necessity.md":
+        # These three cross-routes are stand-alone paragraphs, not part of the advice.
+        link = f"[{reference_name}]({reference_name})"
+        for name in ("architecture-decisions.md", "code-economy.md", "project-audit.md"):
+            page = reference.parent / name
+            paragraphs = page.read_text(encoding="utf-8").split("\n\n")
+            kept = [p for p in paragraphs if link not in p or "\n" in p]
+            if len(kept) != len(paragraphs) - 1:
+                raise ValueError(f"expected one stand-alone route to {reference_name!r} in {page}")
+            page.write_text("\n\n".join(kept), encoding="utf-8")
     reference.unlink()
 
 
