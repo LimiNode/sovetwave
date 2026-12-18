@@ -66,6 +66,38 @@ For an explicitly hypothetical case or a user-supplied premise, accept the
 stated artifact facts as premises unless they conflict with available evidence;
 do not demand repository access merely to replay the premise.
 
+## Debug one discrepancy
+
+For an unexplained failure, capture the failing input, conditions and
+frequency. Compare a working control where possible. Trace the first
+observable divergence back to the earliest demonstrated invariant breach;
+the last error or stack frame may only report a symptom. Predict what would
+distinguish competing explanations. Vary one relevant factor at a time or
+state which effects cannot be separated.
+
+Do not stack speculative fixes. If a probe fails, isolate its effects before
+testing another hypothesis. Where safe and practical, check that the focused
+regression fails for the expected reason on the original implementation and
+passes on the candidate under comparable conditions. Do not replay a harmful
+operation or disturb another person's changes to obtain that comparison.
+Stop at the requested evidence boundary or when no authorised discriminating
+check remains. Report what is unresolved; containment is not proof of cause.
+
+## Diagnostic handoff
+
+Lead with the result, affected scope and evidence status. Keep material
+negative results, skipped checks and uncertainty visible even in a short
+summary. Add an engineering explanation where it changes the decision:
+location, mechanism, competing explanation and why the proposed correction
+or next check addresses it.
+
+For reproducible review, point to the exact run or artifact with its
+revision, command, options, inputs and relevant output. Retain needed full
+logs and traces unchanged in authorised storage; link to them instead of
+pasting repeats. Keep sensitive originals restricted and mark any shared
+redacted excerpt as a derivative. Never imply missing or truncated material
+was saved. These layers need not be separate documents.
+
 ## Architecture claims and source entailment
 
 Keep the evidence type separate from the existing evidence status. A source
@@ -124,6 +156,10 @@ If one implementation assumes an exact schema, skips validation, narrows the
 input regime, weakens durability, or changes accuracy, state the traded-away
 semantics and report the result as performance under a narrower contract. Do not
 turn a faster measurement into a same-contract claim by implication.
+
+Compare equivalent inputs and builds, including instrumentation, warm-up
+and repetitions when material. Report dispersion or tails when they can
+change the decision; a single timing is not a stable speedup.
 
 ## Negative results and branch closure
 
