@@ -57,6 +57,14 @@ the fallback path when `realpath -m` is unavailable. The supported response to
 an unavailable Windows symbolic-link privilege is an explicit skipped check;
 the exact-head Windows CI remains authoritative for the platform smoke suite.
 
+The beta.4-to-beta.5 upgrade was reproduced from the published
+`v0.5.0-beta.4` tree. A beta.4 installation was created in a disposable
+directory and upgraded with the candidate installer using `-Force`. The
+resulting 42 skill files matched the beta.5 source tree byte-for-byte, with no
+missing or extra files; the installed Claude output style also matched its
+source byte-for-byte. This check is local and uses isolated temporary targets;
+it does not modify a user installation.
+
 The local OpenCode `v2.6.3` binary was inspected and its archive checksum
 matched the published asset. It was not available as the normal `opencode`
 command in `PATH`; no model request or server-backed discovery assertion was
@@ -74,9 +82,12 @@ git archive --format=zip --output=sovetwave-v0.5.0-beta.5.zip HEAD \
 ```
 
 It must contain exactly 51 tracked files (directory entries are not counted),
-including 42 under `skills/sovetwave/`, and no `research/`, `evals/`, `tests/`, `scripts/`, build,
-temporary, cache, or worktree material. The final SHA-256 is recorded in the
-handoff after the archive is rebuilt from the release-readiness PR head.
+including 42 under `skills/sovetwave/`, and no top-level `research/`, `evals/`,
+`tests/`, or `scripts/` directories, nor build, temporary, cache, or worktree
+material. The `skills/sovetwave/scripts/` directory is part of the production
+skill and is intentionally included. The archive rebuilt from the current
+readiness PR head has SHA-256
+`d0e662f1c7742cc120599bffce2f38cd6eade26b306187a302c5a40118585359`.
 
 ## Limitations
 
