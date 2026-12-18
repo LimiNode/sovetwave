@@ -87,7 +87,7 @@ including 42 under `skills/sovetwave/`, and no top-level `research/`, `evals/`,
 material. The `skills/sovetwave/scripts/` directory is part of the production
 skill and is intentionally included. The archive rebuilt from the current
 readiness PR head has SHA-256
-`d0e662f1c7742cc120599bffce2f38cd6eade26b306187a302c5a40118585359`.
+`10175ffa00b6b07c914616b0ace1f48dbe3a5c87439c2eb47afbc40c953d7857`.
 
 ## Limitations
 
