@@ -10,6 +10,7 @@ user_claude="$work_dir/user-claude"
 opencode_user_codex="$work_dir/opencode-user-codex"
 opencode_user_claude="$work_dir/opencode-user-claude"
 opencode_user_config="$work_dir/opencode-user-config"
+xdg_config_home="$work_dir/xdg-config"
 
 CODEX_SKILLS_DIR="$user_skills" CLAUDE_CONFIG_DIR="$user_claude" sh "$repo_root/install.sh"
 test -f "$user_skills/sovetwave/SKILL.md"
@@ -46,6 +47,17 @@ done
 CODEX_SKILLS_DIR="$opencode_user_codex" CLAUDE_CONFIG_DIR="$opencode_user_claude" sh "$repo_root/install.sh" --opencode-scope user --opencode-config-dir "$opencode_user_config"
 test -f "$opencode_user_config/skills/sovetwave/SKILL.md"
 test -f "$opencode_user_codex/sovetwave/SKILL.md"
+
+CODEX_SKILLS_DIR="$work_dir/xdg-codex" CLAUDE_CONFIG_DIR="$work_dir/xdg-claude" XDG_CONFIG_HOME="$xdg_config_home" sh "$repo_root/install.sh" --opencode-scope user
+test -f "$xdg_config_home/opencode/skills/sovetwave/SKILL.md"
+
+collision_root="$work_dir/collision"
+mkdir -p "$collision_root"
+if CODEX_SKILLS_DIR="$collision_root/shared/skills" CLAUDE_CONFIG_DIR="$work_dir/collision-claude" OPENCODE_CONFIG_DIR="$collision_root/shared" sh "$repo_root/install.sh" --opencode-scope user; then
+  echo 'overlapping installation targets unexpectedly succeeded' >&2
+  exit 1
+fi
+test ! -e "$collision_root/shared/skills/sovetwave"
 
 target_repo="$work_dir/target-repo"
 repo_claude="$work_dir/repo-claude"

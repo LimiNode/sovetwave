@@ -57,7 +57,9 @@ elif [ "$codex_scope" = repo ]; then
 else
   codex_skills_dir=${CODEX_SKILLS_DIR:-"$HOME/.agents/skills"}
 fi
-if [ "$opencode_scope" = user ] && [ -z "$opencode_config_dir" ]; then opencode_config_dir="$HOME/.config/opencode"; fi
+if [ "$opencode_scope" = user ] && [ -z "$opencode_config_dir" ]; then
+  if [ -n "${XDG_CONFIG_HOME:-}" ]; then opencode_config_dir="$XDG_CONFIG_HOME/opencode"; else opencode_config_dir="$HOME/.config/opencode"; fi
+fi
 if [ "$opencode_scope" = repo ]; then
   [ -n "$repo_path" ] || { printf '%s\n' '--repo-path is required when --opencode-scope repo' >&2; exit 2; }
   repo_path=$(CDPATH= cd -- "$repo_path" && pwd)
@@ -70,6 +72,53 @@ claude_target="$claude_dir/output-styles/sovetwave.md"
 opencode_target=
 if [ "$opencode_scope" = user ]; then opencode_target="$opencode_config_dir/skills/sovetwave"; fi
 if [ "$opencode_scope" = repo ]; then opencode_target="$repo_path/.opencode/skills/sovetwave"; fi
+
+canonical_target() {
+  target=$1
+  if command -v realpath >/dev/null 2>&1; then
+    if canonical=$(realpath -m -- "$target" 2>/dev/null); then printf '%s\n' "$canonical"; return; fi
+    if [ -e "$target" ] && canonical=$(realpath -- "$target" 2>/dev/null); then printf '%s\n' "$canonical"; return; fi
+  fi
+  current=$target
+  suffix=
+  while [ ! -e "$current" ] && [ ! -L "$current" ]; do
+    parent=$(dirname -- "$current")
+    name=$(basename -- "$current")
+    [ "$parent" != "$current" ] || { printf '%s\n' "Could not canonicalize target: $target" >&2; return 1; }
+    suffix="/$name$suffix"
+    current=$parent
+  done
+  current=$(CDPATH= cd -- "$current" 2>/dev/null && pwd -P) || { printf '%s\n' "Could not canonicalize target: $target" >&2; return 1; }
+  printf '%s%s\n' "$current" "$suffix"
+}
+path_overlaps() {
+  left=$1
+  right=$2
+  if [ "$left" = "$right" ]; then return 0; fi
+  case "$left/" in "$right/"*) return 0;; esac
+  case "$right/" in "$left/"*) return 0;; esac
+  return 1
+}
+check_target_pair() {
+  left=$1
+  right=$2
+  [ -n "$right" ] || return 0
+  if path_overlaps "$left" "$right"; then
+    printf '%s\n' "Installation targets overlap: $left and $right" >&2
+    exit 2
+  fi
+}
+codex_canonical=$(canonical_target "$codex_target") || { printf '%s\n' "Could not canonicalize target: $codex_target" >&2; exit 2; }
+claude_skill_canonical=$(canonical_target "$claude_skill_target") || { printf '%s\n' "Could not canonicalize target: $claude_skill_target" >&2; exit 2; }
+claude_canonical=$(canonical_target "$claude_target") || { printf '%s\n' "Could not canonicalize target: $claude_target" >&2; exit 2; }
+opencode_canonical=
+if [ -n "$opencode_target" ]; then opencode_canonical=$(canonical_target "$opencode_target") || { printf '%s\n' "Could not canonicalize target: $opencode_target" >&2; exit 2; }; fi
+check_target_pair "$codex_canonical" "$claude_skill_canonical"
+check_target_pair "$codex_canonical" "$claude_canonical"
+check_target_pair "$codex_canonical" "$opencode_canonical"
+check_target_pair "$claude_skill_canonical" "$claude_canonical"
+check_target_pair "$claude_skill_canonical" "$opencode_canonical"
+check_target_pair "$claude_canonical" "$opencode_canonical"
 
 # Preflight every destination before changing any installation target.
 for destination in "$codex_target" "$claude_skill_target" "$claude_target" "$opencode_target"; do
@@ -96,6 +145,7 @@ codex_backup=
 claude_skill_backup=
 claude_backup=
 opencode_backup=
+opencode_stage_root=
 opencode_stage=
 codex_installed=false
 claude_skill_installed=false
@@ -107,7 +157,7 @@ cleanup_staging() {
   [ -z "$stage_root" ] || rm -rf -- "$stage_root" || true
   [ -z "$stage_claude_skill" ] || rm -rf -- "$stage_claude_skill" || true
   [ -z "$stage_claude" ] || rm -rf -- "$stage_claude" || true
-  [ -z "$opencode_stage" ] || rm -rf -- "$opencode_stage" || true
+  [ -z "$opencode_stage_root" ] || rm -rf -- "$opencode_stage_root" || true
 }
 rollback() {
   if [ "$committed" = true ]; then return; fi
@@ -130,7 +180,8 @@ claude_skill_stage="$stage_claude_skill/sovetwave"
 claude_stage="$stage_claude/sovetwave.md"
 if [ -n "$opencode_target" ]; then
   mkdir -p "$opencode_parent"
-  opencode_stage="$opencode_parent/.sovetwave-stage.$$.opencode"
+  opencode_stage_root=$(mktemp -d "$opencode_parent/.sovetwave-stage.XXXXXX")
+  opencode_stage="$opencode_stage_root/sovetwave"
   cp -R -- "$repo_dir/skills/sovetwave" "$opencode_stage"
 fi
 

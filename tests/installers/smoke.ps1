@@ -10,6 +10,7 @@ $repoClaude = Join-Path $workDir 'repo-claude'
 $opencodeUserCodex = Join-Path $workDir 'opencode-user-codex'
 $opencodeUserClaude = Join-Path $workDir 'opencode-user-claude'
 $opencodeUserConfig = Join-Path $workDir 'opencode-user-config'
+$xdgConfigHome = Join-Path $workDir 'xdg-config'
 
 try {
     New-Item -ItemType Directory -Force -Path (Join-Path $targetRepo '.git') | Out-Null
@@ -56,6 +57,19 @@ try {
     & (Join-Path $repoRoot 'install.ps1') -CodexSkillsHome $opencodeUserCodex -ClaudeHome $opencodeUserClaude -OpenCodeScope User -OpenCodeConfigHome $opencodeUserConfig
     if (-not (Test-Path -LiteralPath (Join-Path $opencodeUserConfig 'skills\sovetwave\SKILL.md'))) { throw 'User-scope OpenCode skill was not installed.' }
     if (-not (Test-Path -LiteralPath (Join-Path $opencodeUserCodex 'sovetwave\SKILL.md'))) { throw 'User-scope OpenCode installation changed the Codex target unexpectedly.' }
+
+    $previousXdg = $env:XDG_CONFIG_HOME
+    $env:XDG_CONFIG_HOME = $xdgConfigHome
+    try { & (Join-Path $repoRoot 'install.ps1') -CodexSkillsHome (Join-Path $workDir 'xdg-codex') -ClaudeHome (Join-Path $workDir 'xdg-claude') -OpenCodeScope User }
+    finally { $env:XDG_CONFIG_HOME = $previousXdg }
+    if (-not (Test-Path -LiteralPath (Join-Path $xdgConfigHome 'opencode\skills\sovetwave\SKILL.md'))) { throw 'XDG_CONFIG_HOME was not used for the default OpenCode user target.' }
+
+    $collisionRoot = Join-Path $workDir 'collision'
+    New-Item -ItemType Directory -Force -Path $collisionRoot | Out-Null
+    $collision = $false
+    try { & (Join-Path $repoRoot 'install.ps1') -CodexSkillsHome (Join-Path $collisionRoot 'shared\skills') -ClaudeHome (Join-Path $workDir 'collision-claude') -OpenCodeScope User -OpenCodeConfigHome (Join-Path $collisionRoot 'shared') } catch { $collision = $true }
+    if (-not $collision) { throw 'Overlapping installation targets unexpectedly succeeded.' }
+    if (Test-Path -LiteralPath (Join-Path $collisionRoot 'shared\skills\sovetwave')) { throw 'Overlapping target was created before rejection.' }
 
     & (Join-Path $repoRoot 'install.ps1') -CodexScope Repo -RepoPath $targetRepo -ClaudeHome $repoClaude -OpenCodeScope Repo
     if (-not (Test-Path -LiteralPath (Join-Path $targetRepo '.agents\skills\sovetwave\SKILL.md'))) { throw 'Repo-scope skill was not installed.' }

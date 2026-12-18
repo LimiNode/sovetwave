@@ -44,7 +44,9 @@ if ($CodexScope -eq 'User' -and [string]::IsNullOrWhiteSpace($CodexSkillsHome)) 
 
 if ([string]::IsNullOrWhiteSpace($ClaudeHome)) { $ClaudeHome = Join-Path $HOME '.claude' }
 if ($OpenCodeScope -eq 'User' -and [string]::IsNullOrWhiteSpace($OpenCodeConfigHome)) {
-    $OpenCodeConfigHome = Join-Path $HOME '.config\opencode'
+    $xdgConfigHome = $env:XDG_CONFIG_HOME
+    if ([string]::IsNullOrWhiteSpace($xdgConfigHome)) { $xdgConfigHome = Join-Path $HOME '.config' }
+    $OpenCodeConfigHome = Join-Path $xdgConfigHome 'opencode'
 }
 $openCodeTarget = $null
 if ($OpenCodeScope -eq 'User') {
@@ -62,6 +64,38 @@ if ($OpenCodeScope -eq 'User') {
     $targets += @{ Source = Join-Path $repoRoot 'skills\sovetwave'; Destination = $openCodeTarget }
 } elseif ($OpenCodeScope -eq 'Repo') {
     $targets += @{ Source = Join-Path $repoRoot 'skills\sovetwave'; Destination = $openCodeTarget }
+}
+
+function Get-CanonicalTargetPath([string]$Path) {
+    $fullPath = [System.IO.Path]::GetFullPath($Path)
+    $suffix = [System.Collections.Generic.List[string]]::new()
+    $current = $fullPath
+    while (-not (Test-Path -LiteralPath $current)) {
+        $parent = Split-Path -Parent $current
+        if ([string]::IsNullOrWhiteSpace($parent) -or $parent -eq $current) {
+            throw "Could not canonicalize installation target: $Path"
+        }
+        $suffix.Insert(0, (Split-Path -Leaf $current))
+        $current = $parent
+    }
+    $resolved = (Resolve-Path -LiteralPath $current -ErrorAction Stop).Path
+    foreach ($part in $suffix) { $resolved = Join-Path $resolved $part }
+    return [System.IO.Path]::GetFullPath($resolved).TrimEnd('\', '/')
+}
+
+$canonicalTargets = @($targets | ForEach-Object {
+    @{ Destination = $_.Destination; Canonical = Get-CanonicalTargetPath $_.Destination }
+})
+for ($leftIndex = 0; $leftIndex -lt $canonicalTargets.Count; $leftIndex++) {
+    for ($rightIndex = $leftIndex + 1; $rightIndex -lt $canonicalTargets.Count; $rightIndex++) {
+        $left = $canonicalTargets[$leftIndex].Canonical.TrimEnd('\', '/')
+        $right = $canonicalTargets[$rightIndex].Canonical.TrimEnd('\', '/')
+        if ($left.Equals($right, [System.StringComparison]::OrdinalIgnoreCase) -or
+            $left.StartsWith($right + '\', [System.StringComparison]::OrdinalIgnoreCase) -or
+            $right.StartsWith($left + '\', [System.StringComparison]::OrdinalIgnoreCase)) {
+            throw "Installation targets overlap: $left and $right"
+        }
+    }
 }
 
 # Preflight every destination before changing any installation target.

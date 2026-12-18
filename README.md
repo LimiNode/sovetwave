@@ -195,10 +195,11 @@ Codex and Claude targets and does not edit their configuration:
 ```
 
 For a user installation use `-OpenCodeScope User` or
-`--opencode-scope user`; `OPENCODE_CONFIG_DIR` or the explicit config option
-selects the user configuration root. The installer refuses to overwrite an
-existing skill without `-Force`/`--force` and rolls back all targets if a
-replacement fails. OpenCode's own discovery and permission settings remain
+`--opencode-scope user`. `OPENCODE_CONFIG_DIR` or the explicit config option
+takes precedence; otherwise the installer uses `$XDG_CONFIG_HOME/opencode`
+when `XDG_CONFIG_HOME` is set and `~/.config/opencode` otherwise. The installer refuses to overwrite an
+existing skill without `-Force`/`--force` and restores previous targets when a
+handled replacement failure occurs. OpenCode's own discovery and permission settings remain
 authoritative; this package does not edit `opencode.json` or enable model
 access.
 
