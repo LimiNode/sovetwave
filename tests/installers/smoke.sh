@@ -12,6 +12,19 @@ opencode_user_claude="$work_dir/opencode-user-claude"
 opencode_user_config="$work_dir/opencode-user-config"
 xdg_config_home="$work_dir/xdg-config"
 
+assert_target_rejected() {
+  if message=$(CODEX_SKILLS_DIR="$1" CLAUDE_CONFIG_DIR="$work_dir/collision-claude" OPENCODE_CONFIG_DIR="$2" \
+      sh "$repo_root/install.sh" --opencode-scope user --force 2>&1); then
+    echo "expected rejection before staging: $1, $2" >&2
+    exit 1
+  fi
+  case "$message" in
+    "${3:-Installation targets overlap:}"*) ;;
+    *) echo "unexpected rejection: $message" >&2; exit 1 ;;
+  esac
+  test ! -e "$work_dir/collision-claude"
+}
+
 CODEX_SKILLS_DIR="$user_skills" CLAUDE_CONFIG_DIR="$user_claude" sh "$repo_root/install.sh"
 test -f "$user_skills/sovetwave/SKILL.md"
 test -f "$user_claude/skills/sovetwave/SKILL.md"
@@ -48,16 +61,33 @@ CODEX_SKILLS_DIR="$opencode_user_codex" CLAUDE_CONFIG_DIR="$opencode_user_claude
 test -f "$opencode_user_config/skills/sovetwave/SKILL.md"
 test -f "$opencode_user_codex/sovetwave/SKILL.md"
 
-CODEX_SKILLS_DIR="$work_dir/xdg-codex" CLAUDE_CONFIG_DIR="$work_dir/xdg-claude" XDG_CONFIG_HOME="$xdg_config_home" sh "$repo_root/install.sh" --opencode-scope user
+OPENCODE_CONFIG_DIR= CODEX_SKILLS_DIR="$work_dir/xdg-codex" CLAUDE_CONFIG_DIR="$work_dir/xdg-claude" XDG_CONFIG_HOME="$xdg_config_home" sh "$repo_root/install.sh" --opencode-scope user
 test -f "$xdg_config_home/opencode/skills/sovetwave/SKILL.md"
 
 collision_root="$work_dir/collision"
-mkdir -p "$collision_root"
-if CODEX_SKILLS_DIR="$collision_root/shared/skills" CLAUDE_CONFIG_DIR="$work_dir/collision-claude" OPENCODE_CONFIG_DIR="$collision_root/shared" sh "$repo_root/install.sh" --opencode-scope user; then
-  echo 'overlapping installation targets unexpectedly succeeded' >&2
-  exit 1
-fi
-test ! -e "$collision_root/shared/skills/sovetwave"
+mkdir -p "$collision_root/real" "$work_dir/no-realpath"
+ln -s "$collision_root/real" "$collision_root/link"
+# Shadow realpath with a command that fails, including for existing files.
+ln -s /usr/bin/false "$work_dir/no-realpath/realpath"
+(
+  cd "$collision_root"
+  for mode in native fallback; do
+    if [ "$mode" = fallback ]; then
+      export PATH="$work_dir/no-realpath:$PATH"
+      if realpath -m . >/dev/null 2>&1; then exit 1; fi
+      CODEX_SKILLS_DIR="$user_skills" CLAUDE_CONFIG_DIR="$user_claude" sh "$repo_root/install.sh" --force
+      cmp "$style_target" "$repo_root/output-styles/sovetwave.md"
+    fi
+    assert_target_rejected ./real/skills "$collision_root/real"
+    assert_target_rejected ./real/skills "$collision_root/real/skills/sovetwave/child"
+    assert_target_rejected ./real/skills "$collision_root/link"
+    assert_target_rejected "$opencode_user_config/skills" "$opencode_user_config"
+    test ! -e "$collision_root/real/skills"
+  done
+  ln -s "$opencode_user_config/skills/sovetwave" ./real/sovetwave
+  assert_target_rejected ./real "$opencode_user_config" 'Installation target is a symbolic link:'
+  test -L ./real/sovetwave
+)
 
 target_repo="$work_dir/target-repo"
 repo_claude="$work_dir/repo-claude"

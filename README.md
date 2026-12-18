@@ -181,27 +181,38 @@ Codex может обнаруживать навык в `.agents/skills` кон�
 
 ### OpenCode
 
-OpenCode discovers a repository skill in `.opencode/skills/sovetwave/SKILL.md`
-and a user skill in `~/.config/opencode/skills/sovetwave/SKILL.md`.
-Installation is opt-in. It adds an OpenCode target alongside the normal
-Codex and Claude targets and does not edit their configuration:
+Установка для [OpenCode](https://opencode.ai/docs/skills/) включается явно.
+Она добавляет ещё одну копию навыка к обычной установке для Codex и Claude Code.
+Параметр репозитория ниже меняет только место установки для OpenCode:
+`.opencode/skills/sovetwave/SKILL.md` в указанном Git-репозитории.
 
 ```powershell
 ./install.ps1 -OpenCodeScope Repo -RepoPath E:\_repoz\my-project
 ```
 
 ```sh
-./install.sh --opencode-scope repo --repo-path /path/to/my-project
+sh ./install.sh --opencode-scope repo --repo-path /path/to/my-project
 ```
 
-For a user installation use `-OpenCodeScope User` or
-`--opencode-scope user`. `OPENCODE_CONFIG_DIR` or the explicit config option
-takes precedence; otherwise the installer uses `$XDG_CONFIG_HOME/opencode`
-when `XDG_CONFIG_HOME` is set and `~/.config/opencode` otherwise. The installer refuses to overwrite an
-existing skill without `-Force`/`--force` and restores previous targets when a
-handled replacement failure occurs. OpenCode's own discovery and permission settings remain
-authoritative; this package does not edit `opencode.json` or enable model
-access.
+Для пользовательской установки укажите `-OpenCodeScope User` или
+`--opencode-scope user`. Установщик добавит `skills/sovetwave` в первый
+заданный каталог из списка:
+
+1. `-OpenCodeConfigHome` или `--opencode-config-dir`;
+2. `OPENCODE_CONFIG_DIR`;
+3. `$XDG_CONFIG_HOME/opencode`;
+4. `~/.config/opencode` по умолчанию.
+
+Явный параметр установщика не настраивает сам OpenCode. При нестандартном
+пути укажите его и при запуске OpenCode. Обнаружение и разрешения определяет
+сам хост; установщик не меняет `opencode.json` и не подключает модели.
+
+Даже с `-Force` или `--force` установщик отклоняет совпадающие и вложенные
+цели до записи. Для PowerShell укажите физические пути без точек повторной
+обработки (в том числе junction). В POSIX сама заменяемая цель не должна
+быть символьной ссылкой. Установщик заранее готовит копии, последовательно
+заменяет цели и при обработанной ошибке пытается восстановить прежние файлы.
+Это не атомарная операция и не гарантия восстановления после сбоя питания.
 
 ## Использование
 

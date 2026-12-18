@@ -60,39 +60,36 @@ $targets = @(
     @{ Source = Join-Path $repoRoot 'skills\sovetwave'; Destination = Join-Path $ClaudeHome 'skills\sovetwave' },
     @{ Source = Join-Path $repoRoot 'output-styles\sovetwave.md'; Destination = Join-Path $ClaudeHome 'output-styles\sovetwave.md' }
 )
-if ($OpenCodeScope -eq 'User') {
-    $targets += @{ Source = Join-Path $repoRoot 'skills\sovetwave'; Destination = $openCodeTarget }
-} elseif ($OpenCodeScope -eq 'Repo') {
+if ($null -ne $openCodeTarget) {
     $targets += @{ Source = Join-Path $repoRoot 'skills\sovetwave'; Destination = $openCodeTarget }
 }
 
 function Get-CanonicalTargetPath([string]$Path) {
-    $fullPath = [System.IO.Path]::GetFullPath($Path)
-    $suffix = [System.Collections.Generic.List[string]]::new()
-    $current = $fullPath
-    while (-not (Test-Path -LiteralPath $current)) {
-        $parent = Split-Path -Parent $current
-        if ([string]::IsNullOrWhiteSpace($parent) -or $parent -eq $current) {
-            throw "Could not canonicalize installation target: $Path"
+    # Use PowerShell's current location, which may differ from the process cwd.
+    $fullPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
+    # Resolve-Path can retain a junction's spelling. Check every component,
+    # including ancestors of a not-yet-created target, before staging anything.
+    for ($current = $fullPath; $current; $current = Split-Path -Parent $current) {
+        try {
+            $attributes = [System.IO.File]::GetAttributes($current)
+        } catch [System.IO.FileNotFoundException], [System.IO.DirectoryNotFoundException] {
+            continue
         }
-        $suffix.Insert(0, (Split-Path -Leaf $current))
-        $current = $parent
+        if ($attributes -band [System.IO.FileAttributes]::ReparsePoint) {
+            throw "Installation target crosses a reparse point: $current. Use the physical path."
+        }
     }
-    $resolved = (Resolve-Path -LiteralPath $current -ErrorAction Stop).Path
-    foreach ($part in $suffix) { $resolved = Join-Path $resolved $part }
-    return [System.IO.Path]::GetFullPath($resolved).TrimEnd('\', '/')
+    return $fullPath
 }
 
-$canonicalTargets = @($targets | ForEach-Object {
-    @{ Destination = $_.Destination; Canonical = Get-CanonicalTargetPath $_.Destination }
-})
+$canonicalTargets = @($targets | ForEach-Object { Get-CanonicalTargetPath $_.Destination })
 for ($leftIndex = 0; $leftIndex -lt $canonicalTargets.Count; $leftIndex++) {
     for ($rightIndex = $leftIndex + 1; $rightIndex -lt $canonicalTargets.Count; $rightIndex++) {
-        $left = $canonicalTargets[$leftIndex].Canonical.TrimEnd('\', '/')
-        $right = $canonicalTargets[$rightIndex].Canonical.TrimEnd('\', '/')
+        $left = $canonicalTargets[$leftIndex]
+        $right = $canonicalTargets[$rightIndex]
         if ($left.Equals($right, [System.StringComparison]::OrdinalIgnoreCase) -or
-            $left.StartsWith($right + '\', [System.StringComparison]::OrdinalIgnoreCase) -or
-            $right.StartsWith($left + '\', [System.StringComparison]::OrdinalIgnoreCase)) {
+            $left.StartsWith($right + [IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase) -or
+            $right.StartsWith($left + [IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase)) {
             throw "Installation targets overlap: $left and $right"
         }
     }

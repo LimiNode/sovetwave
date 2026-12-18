@@ -75,21 +75,32 @@ if [ "$opencode_scope" = repo ]; then opencode_target="$repo_path/.opencode/skil
 
 canonical_target() {
   target=$1
+  # Replacement moves the directory entry, not a final symlink's referent.
+  if [ -L "$target" ]; then
+    printf '%s\n' "Installation target is a symbolic link: $target. Use the physical path." >&2
+    return 1
+  fi
   if command -v realpath >/dev/null 2>&1; then
     if canonical=$(realpath -m -- "$target" 2>/dev/null); then printf '%s\n' "$canonical"; return; fi
-    if [ -e "$target" ] && canonical=$(realpath -- "$target" 2>/dev/null); then printf '%s\n' "$canonical"; return; fi
   fi
-  current=$target
-  suffix=
-  while [ ! -e "$current" ] && [ ! -L "$current" ]; do
+  # The leaf may already be a regular file (Claude output style). Only cd
+  # into its nearest existing directory, never into the leaf itself.
+  current=$(dirname -- "$target")
+  suffix="/$(basename -- "$target")"
+  while [ ! -d "$current" ]; do
+    if [ -e "$current" ] || [ -L "$current" ]; then return 1; fi
     parent=$(dirname -- "$current")
     name=$(basename -- "$current")
-    [ "$parent" != "$current" ] || { printf '%s\n' "Could not canonicalize target: $target" >&2; return 1; }
-    suffix="/$name$suffix"
+    [ "$parent" != "$current" ] || return 1
+    case "$name" in
+      ..) return 1 ;; # Cannot resolve a missing component followed by "..".
+      .) ;;
+      *) suffix="/$name$suffix" ;;
+    esac
     current=$parent
   done
-  current=$(CDPATH= cd -- "$current" 2>/dev/null && pwd -P) || { printf '%s\n' "Could not canonicalize target: $target" >&2; return 1; }
-  printf '%s%s\n' "$current" "$suffix"
+  current=$(CDPATH= cd -P -- "$current" 2>/dev/null && pwd -P) || return 1
+  printf '%s%s\n' "${current%/}" "$suffix"
 }
 path_overlaps() {
   left=$1
