@@ -2,7 +2,7 @@
 
 Read this reference for code generation, modification, refactoring, or review in any programming language. Optimise for the smallest justified semantic surface, not for the fewest physical lines. Clear code may be longer than compressed code; the defect is unnecessary decisions, duplicated invariants, and structures without a current purpose.
 
-Only for a refactor questioning an architectural mechanism, use [architecture-necessity.md](architecture-necessity.md).
+For a refactor, API migration or dependency replacement that may alter an architectural mechanism, use [architecture-necessity.md](architecture-necessity.md) before choosing the replacement; a task described as a port or integration can still change ownership, lifecycle, transaction or synchronization contracts.
 
 ## Before changing code
 

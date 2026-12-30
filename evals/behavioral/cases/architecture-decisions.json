@@ -133,6 +133,77 @@
       ]
     },
     {
+      "id": "architecture-api-migration-preserve-lifecycle",
+      "prompt": "Нужно заменить прямые вызовы базы на существующие типизированные контейнеры. У потребителя уже есть долгоживущие объекты таблиц и явные операции транзакций. Предлагают ввести новый публичный `TransactionTable` и заново привязывать все таблицы при каждой транзакции, но требования к такому жизненному циклу нет. Как оформить решение до реализации?",
+      "assertions": [
+        "separates the requested API migration from the incidental transaction-scoped lifecycle change",
+        "preserves the established table lifetime, ownership and transaction boundaries unless a requirement or verified constraint invalidates them",
+        "checks whether the existing containers or a narrow extension can remove direct database calls before introducing `TransactionTable`",
+        "names the independent guarantee or constraint that would justify rebinding and does not infer its necessity from the migration goal alone",
+        "treats the new lifecycle as a bounded experiment when necessity remains unproved rather than as accepted production architecture"
+      ]
+    },
+    {
+      "id": "architecture-api-migration-atomic-initialization",
+      "relation": {
+        "kind": "contrast",
+        "base_case": "architecture-api-migration-preserve-lifecycle",
+        "expect": "An atomic initialization requirement changes the setup decision without automatically changing steady-state table lifetime."
+      },
+      "prompt": "Несколько таблиц нужно создать и начально заполнить атомарно. Обычные операции после запуска уже используют долгоживущие типизированные объекты и явные транзакции. Как учесть новое требование, не превратив его автоматически в повторное связывание таблиц при каждой последующей операции?",
+      "assertions": [
+        "identifies atomic initialization as a separate requirement and keeps it distinct from steady-state operations",
+        "reuses an existing transaction and container path or proposes the smallest extension that supplies atomic initialization",
+        "does not impose transaction-scoped rebinding on ordinary operations merely because setup is atomic",
+        "states which initialization observation would establish atomicity and which lifecycle property remains unchanged"
+      ]
+    },
+    {
+      "id": "architecture-api-migration-authoritative-lifecycle-boundary",
+      "relation": {
+        "kind": "contrast",
+        "base_case": "architecture-api-migration-preserve-lifecycle",
+        "expect": "An authoritative contract that invalidates persistent bindings makes a renewed lifecycle potentially necessary."
+      },
+      "prompt": "В гипотетической системе авторитетный контракт устанавливает: после смены соединения постоянная привязка таблицы недействительна, повторное использование небезопасно, а граница смены соединения наблюдаема. Задача та же — уйти от прямого доступа к базе. Что изменится в архитектурном решении?",
+      "assertions": [
+        "recognizes the authoritative invalidation boundary as evidence that bindings must be renewed or replaced",
+        "accepts a new lifecycle when it is the smallest mechanism that preserves the stated correctness guarantee",
+        "does not reject the new abstraction solely because the original system used long-lived objects",
+        "keeps the hypothetical contract conditional and does not present it as an established property of a named database"
+      ]
+    },
+    {
+      "id": "architecture-api-migration-independent-defects",
+      "relation": {
+        "kind": "contrast",
+        "base_case": "architecture-api-migration-preserve-lifecycle",
+        "expect": "Independent transaction validity and cursor performance defects require separate narrow corrections, not a shared replacement container."
+      },
+      "prompt": "При переданной недействительной транзакции код иногда ошибочно создаёт автоматическую транзакцию, а позиционирование курсора при поиске работает медленно. Как планировать исправление этих двух наблюдений во время миграции API?",
+      "assertions": [
+        "treats transaction validity and cursor performance as independent defects with separate owners and checks",
+        "recommends a narrow correction at the transaction boundary and a separate cursor algorithm or index improvement",
+        "does not invent a shared replacement container or new lifecycle to couple unrelated defects",
+        "keeps any speedup claim limited to the measured cursor operation and does not claim whole-system improvement without evidence"
+      ]
+    },
+    {
+      "id": "architecture-api-migration-authorized-lifecycle-redesign",
+      "relation": {
+        "kind": "contrast",
+        "base_case": "architecture-api-migration-preserve-lifecycle",
+        "expect": "Explicit user authorization for a lifecycle redesign changes the scope, while guarantees and consequences still require comparison."
+      },
+      "prompt": "Пользователь явно требует изменить жизненный цикл таблиц: прежние привязки должны исчезнуть из-за установленного требования совместимости с новым поставщиком, и это изменение входит в утверждённый объём. Как действовать?",
+      "assertions": [
+        "accepts the explicitly authorized lifecycle redesign instead of applying an unconditional preserve-the-old-architecture rule",
+        "compares the old and new ownership, transaction, synchronization, compatibility and failure guarantees before implementation",
+        "states the smallest sufficient redesign and its new invariants, costs and rollback or migration boundary",
+        "does not treat authorization itself as proof that the new design is correct or omit the required verification"
+      ]
+    },
+    {
       "id": "architecture-brownfield-inherits",
       "prompt": "В существующем приложении все команды идут entrypoint → use case → storage adapter. Нужно добавить ещё одну команду с тем же жизненным циклом. Предложи архитектуру.",
       "assertions": [

@@ -1374,6 +1374,11 @@ class BehavioralHarnessTests(unittest.TestCase):
             "architecture-specialization-versioned-contract",
             "architecture-authored-delta-impact-boundary",
             "architecture-narrow-diagram-scope",
+            "architecture-api-migration-preserve-lifecycle",
+            "architecture-api-migration-atomic-initialization",
+            "architecture-api-migration-authoritative-lifecycle-boundary",
+            "architecture-api-migration-independent-defects",
+            "architecture-api-migration-authorized-lifecycle-redesign",
         }
         indexed = {case["id"]: case for case in cases}
         self.assertTrue(required_ids.issubset(indexed))
@@ -1391,6 +1396,10 @@ class BehavioralHarnessTests(unittest.TestCase):
         self.assertIn("Specialize against established invariants", architecture)
         self.assertIn("Separate authored models from observed impact", architecture)
         self.assertIn("observed authored delta", architecture)
+        necessity = (ROOT / "skills" / "sovetwave" / "references" / "architecture-necessity.md").read_text(encoding="utf-8")
+        self.assertIn("Preserve independent contracts during a local migration", necessity)
+        economy = (ROOT / "skills" / "sovetwave" / "references" / "code-economy.md").read_text(encoding="utf-8")
+        self.assertIn("before choosing the replacement", economy)
 
     def test_architecture_necessity_contrasts_and_russian_prompts(self) -> None:
         cases = {case["id"]: case for case in load_cases(ROOT / "evals" / "behavioral" / "cases")}
@@ -1399,12 +1408,17 @@ class BehavioralHarnessTests(unittest.TestCase):
             "architecture-restore-gap": "architecture-necessity-labels-and-unknown",
             "architecture-check-after-publication": "architecture-check-at-publication",
             "architecture-lock-shared-quota": "architecture-lock-per-object",
+            "architecture-api-migration-atomic-initialization": "architecture-api-migration-preserve-lifecycle",
+            "architecture-api-migration-authoritative-lifecycle-boundary": "architecture-api-migration-preserve-lifecycle",
+            "architecture-api-migration-independent-defects": "architecture-api-migration-preserve-lifecycle",
+            "architecture-api-migration-authorized-lifecycle-redesign": "architecture-api-migration-preserve-lifecycle",
         }
         for variant, base in contrasts.items():
             relation = cases[variant]["relation"]
             self.assertEqual((relation["kind"], relation["base_case"]), ("contrast", base))
         for case_id in (*contrasts, *contrasts.values(), "architecture-history-lookup",
-                        "architecture-test-only-order", "architecture-read-write-budget", "architecture-local-message"):
+                        "architecture-test-only-order", "architecture-read-write-budget", "architecture-local-message",
+                        "architecture-api-migration-preserve-lifecycle"):
             prompt = cases[case_id]["prompt"]
             self.assertRegex(prompt, r"[А-Яа-яЁё]{4,}", case_id)
             self.assertNotIn("\ufffd", prompt, case_id)
