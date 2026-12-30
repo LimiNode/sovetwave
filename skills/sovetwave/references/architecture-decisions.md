@@ -105,6 +105,24 @@ dependency injection, or a framework. Require each boundary to own a present
 contract. Prefer a lean recommendation over a diagram whose boxes do not change
 any engineering decision.
 
+## Separate domain ownership from physical nesting
+
+Choose the logical domain, public entry point and physical layout separately.
+Under an umbrella-based C++ layout, prefer one domain header for one coherent
+component. It can keep its namespace, dependency boundary and build target
+without a directory and a forwarding layer.
+
+Ask what the extra level separates *within* the domain: independently used
+components, different lifetimes, an optional dependency or a distinct build
+or installation boundary. Keep useful nesting. Neither file count, symmetry
+nor hypothetical future components justify a change by themselves.
+
+Before flattening an existing layout, check published paths and actual users.
+Keep supported includes working, for example with a forwarding header, until
+an authorised migration retires them. Update internal includes, documentation
+and checks. Compile each public entry point independently and, for installed
+packages, verify an external consumer using the supported paths.
+
 ## Specialize against established invariants
 
 Specialization is a valid architectural choice when it deliberately narrows the

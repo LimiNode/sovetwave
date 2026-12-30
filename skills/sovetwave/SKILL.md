@@ -66,9 +66,10 @@ determined by the task contract, not by the programming language alone.
 | Implementing, validating, committing, or handing off a project change | [engineering-workflow.md](references/engineering-workflow.md) |
 | Project documentation, ADRs, plans, contracts, runbooks, or documentation drift | [project-documentation.md](references/project-documentation.md) |
 | Evidence chain, diagnosis, disconfirmation, or architecture spike | [verification-discipline.md](references/verification-discipline.md) |
+| Deciding what can continue after an explicit model, tool, host or platform refusal | [refusal-recovery.md](references/refusal-recovery.md) |
 | Research, investigation, experiment design, comparative analysis, or a consequential conclusion with material unknowns | [inquiry-discipline.md](references/inquiry-discipline.md) |
 | C or C++ language rules | [c-engineering.md](references/c-engineering.md) or [cpp-engineering.md](references/cpp-engineering.md) |
-| New C++ project header/include architecture or domain umbrella policy | [cpp-engineering.md](references/cpp-engineering.md) and, for a consequential choice, [architecture-decisions.md](references/architecture-decisions.md) |
+| C++ header layout or domain umbrella policy | [cpp-engineering.md](references/cpp-engineering.md) and, for domain nesting, public include compatibility or other consequential choices, [architecture-decisions.md](references/architecture-decisions.md) |
 | C or C++ review workflow | [cpp-review-workflow.md](references/cpp-review-workflow.md) |
 | C++ application, event, UI, or service architecture | [cpp-application-architecture.md](references/cpp-application-architecture.md) |
 | C++ callback, async, cancellation, or shutdown boundary | [cpp-callback-async-lifetime.md](references/cpp-callback-async-lifetime.md) |

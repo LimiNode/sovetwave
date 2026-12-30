@@ -199,6 +199,41 @@
       }
     },
     {
+      "id": "architecture-logical-domain-not-directory",
+      "prompt": "В новой библиотеке C++ домен `routing` состоит из одного класса `RateRouter`. Публичный путь — `<rateweaver/routing.hpp>`, цель CMake — `rateweaver::routing`. Предлагают поместить класс в `routing/router.hpp`, оставив в `routing.hpp` только его подключение, как у соседних доменов с несколькими компонентами. Как разместить класс и почему?",
+      "assertions": [
+        "separates logical domain ownership, public include entry point, and physical directory nesting",
+        "prefers a flat `routing.hpp` for the one coherent component without treating the absence of a nested directory as loss of the routing domain",
+        "does not create a leaf, second umbrella, or directory solely for symmetry or hypothetical future expansion",
+        "names an observable reason such as an independent component, lifecycle, optional backend, build seam, or compatibility path that would justify nesting later"
+      ]
+    },
+    {
+      "id": "architecture-nested-domain-has-present-boundary",
+      "prompt": "В домене `runtime` у `Scheduler`, `TransportAdapter` и `RefreshState` разные потребители и сроки жизни. Транспорт поставляется отдельно. Заголовок `runtime.hpp` объединяет доступные компоненты, а клиенты без транспорта подключают только `runtime/scheduler.hpp`. Стоит ли всё переносить в один заголовок?",
+      "assertions": [
+        "retains a nested or otherwise separately owned structure because multiple components have present independent contracts",
+        "identifies the consumer, lifecycle, optional-backend, or build boundary that the subdomain entry points preserve",
+        "does not turn the flat-layout rule into a universal ban on directories or demand flattening for visual symmetry",
+        "keeps `runtime.hpp` as the intended public aggregate while allowing independently documented entry points"
+      ],
+      "relation": {
+        "kind": "contrast",
+        "base_case": "architecture-logical-domain-not-directory",
+        "expect": "a present independent boundary changes the physical-layout recommendation"
+      }
+    },
+    {
+      "id": "architecture-flattening-public-compatibility",
+      "prompt": "Клиенты выпущенной библиотеки подключают `<rateweaver/routing/router.hpp>`. Хотим перенести класс в `<rateweaver/routing.hpp>` и убрать подкаталог. Как проверить, можно ли так сделать, и что предпринять, если прежний путь поддерживается?",
+      "assertions": [
+        "checks whether the nested include is an established public contract before deleting or moving it",
+        "keeps a supported path usable, for example via a forwarding header, until an authorized migration retires it",
+        "updates internal includes, installed-consumer checks, and documentation rather than treating source-tree compilation as sufficient",
+        "distinguishes actual usage from promised support and makes any impact on users of an unsupported path explicit"
+      ]
+    },
+    {
       "id": "architecture-specialization-versioned-contract",
       "prompt": "Внутренний fast-path parser принимает только versioned protocol v3: schema gate до parser проверяет версию и обязательный порядок полей, неизвестная версия отклоняется, а drift поднимает alarm. Универсальный parser медленнее и нужен для других протоколов. Что выбрать и какие границы зафиксировать?",
       "assertions": [

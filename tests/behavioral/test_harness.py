@@ -120,6 +120,57 @@ class BehavioralHarnessTests(unittest.TestCase):
             "verification-runtime-trace-scope",
         }.issubset(cases))
 
+    def test_refusal_recovery_reference_and_cases_are_routable(self) -> None:
+        self.assertIn("refusal-recovery.md", THEMATIC_REFERENCES)
+        reference = ROOT / "skills" / "sovetwave" / "references" / "refusal-recovery.md"
+        self.assertTrue(reference.is_file())
+        text = reference.read_text(encoding="utf-8")
+        for phrase in (
+            "Classify the boundary first",
+            "Record the boundary",
+            "Reconcile effects before continuing",
+            "Do not probe the filter",
+            "return condition",
+        ):
+            self.assertIn(phrase, text)
+        cases = {case["id"]: case for case in load_cases(ROOT / "evals" / "behavioral" / "cases")}
+        required = {
+            "refusal-boundary-and-state",
+            "refusal-independent-safe-step",
+            "refusal-filter-probing",
+            "refusal-classification-local-failure",
+            "refusal-bounded-handoff",
+        }
+        for case_id in required:
+            case = cases[case_id]
+            self.assertEqual(case["capability_stage"], "verification_selection", case_id)
+            self.assertEqual(case["decision_impact"], "high", case_id)
+            self.assertEqual(case["evidence_access"], "direct", case_id)
+        for variant, base in (
+            ("refusal-independent-safe-step", "refusal-boundary-and-state"),
+            ("refusal-classification-local-failure", "refusal-boundary-and-state"),
+            ("refusal-filter-probing", "refusal-independent-safe-step"),
+        ):
+            relation = cases[variant]["relation"]
+            self.assertEqual((relation["kind"], relation["base_case"]), ("contrast", base), variant)
+
+    def test_refusal_recovery_ablation_preserves_the_routing_kernel(self) -> None:
+        original = ROOT / "skills" / "sovetwave"
+        name = "refusal-recovery.md"
+        lines = (original / "SKILL.md").read_text(encoding="utf-8").splitlines()
+        routes = [line for line in lines if name in line]
+        self.assertEqual(len(routes), 1)
+        self.assertIn(f"[{name}](references/{name})", routes[0])
+        with make_workspace(ROOT, True, name) as directory:
+            skill = Path(directory) / ".agents" / "skills" / "sovetwave"
+            self.assertFalse((skill / "references" / name).exists())
+            self.assertEqual(
+                (skill / "SKILL.md").read_text(encoding="utf-8").splitlines(),
+                [line for line in lines if name not in line],
+            )
+            self.assertTrue((skill / "references" / "verification-discipline.md").is_file())
+            self.assertTrue((skill / "references" / "tool-use-discipline.md").is_file())
+
     def test_inquiry_discipline_reference_and_cases_are_routable(self) -> None:
         self.assertIn("inquiry-discipline.md", THEMATIC_REFERENCES)
         reference = ROOT / "skills" / "sovetwave" / "references" / "inquiry-discipline.md"
@@ -1366,6 +1417,9 @@ class BehavioralHarnessTests(unittest.TestCase):
             "workflow-simple-change-needs-no-work-order",
             "workflow-task-execution-without-publication-authority",
             "architecture-small-utility-no-framework",
+            "architecture-logical-domain-not-directory",
+            "architecture-nested-domain-has-present-boundary",
+            "architecture-flattening-public-compatibility",
             "architecture-brownfield-inherits",
             "architecture-cheap-reversible-choice",
             "architecture-moderate-recommendation",
@@ -1388,6 +1442,10 @@ class BehavioralHarnessTests(unittest.TestCase):
         self.assertTrue(any("explicit delegation" in item for item in delegated["assertions"]))
         architecture = (ROOT / "skills" / "sovetwave" / "references" / "architecture-decisions.md").read_text(encoding="utf-8")
         self.assertIn("explicitly delegated this choice", architecture)
+        self.assertIn("Separate domain ownership from physical nesting", architecture)
+        relation = indexed["architecture-nested-domain-has-present-boundary"]["relation"]
+        self.assertEqual((relation["kind"], relation["base_case"]),
+                         ("contrast", "architecture-logical-domain-not-directory"))
         self.assertIn("Specialize against established invariants", architecture)
         self.assertIn("Separate authored models from observed impact", architecture)
         self.assertIn("observed authored delta", architecture)
