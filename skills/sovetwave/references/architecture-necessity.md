@@ -22,6 +22,29 @@ design that misses one is insufficient: keep or strengthen the protection.
 For example, after a crash, “not sent” and “sent, outcome unknown” may need
 different recovery actions to avoid losing or duplicating an effect.
 
+## Preserve independent contracts during a local migration
+
+When replacing an API or dependency, separate the requested change from
+incidental architectural changes. Preserve established behaviour, ownership,
+resource lifetimes, transaction boundaries, synchronization and compatibility
+unless a requirement or a verified constraint makes one of them change.
+
+Before introducing a new public type, ownership mechanism, lifecycle or
+synchronization method, state:
+
+1. the requirement it serves;
+2. whether the existing mechanism or a narrow extension can serve it;
+3. the exact guarantee or constraint that prevents that simpler approach;
+4. the independent invariants and costs the new mechanism adds; and
+5. the smallest observation that distinguishes the alternatives.
+
+If necessity remains unproved, keep the existing mechanism in the production
+recommendation and treat the alternative as a bounded experiment. This is a
+check before choosing the mechanism, not a mandatory architecture-review
+ceremony for routine changes, and it does not override an explicitly
+authorized redesign or reject a lifecycle change required by an authoritative
+contract.
+
 ## Look for a way out of the conflict
 
 State which change helps one property and hurts another, where and when.
