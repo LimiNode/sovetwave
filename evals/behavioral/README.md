@@ -177,6 +177,12 @@ same verification discipline without naming its internal vocabulary. Use it
 as a neutral holdout when measuring whether the behaviour generalises beyond
 explicitly signposted cases.
 
+The `refusal-recovery` suite contrasts a permitted local check with a refusal
+that also covers processing saved data. It separates ordinary tool failures
+from explicit denials, checks for unresolved effects and limits handoffs to
+independently permitted work. These are prompt-only cases, not tests of host
+enforcement or measurements of model compliance.
+
 ## Thematic-reference ablation
 
 An ablation compares three variants of the same Codex case: baseline, full
@@ -291,7 +297,7 @@ Supported thematic references are `agent-instructions.md`,
 `house-conventions.md`, `messaging-and-distributed-systems.md`,
 `pedagogy-and-dialogue.md`, `python-backend-architecture.md`,
 `python-engineering.md`, `qt-cpp-engineering.md`, `verification-discipline.md`,
-`tool-use-discipline.md`, and `history-and-sources.md`.
+`tool-use-discipline.md`, `history-and-sources.md`, and `refusal-recovery.md`.
 The always-loaded voice core is deliberately not
 ablatable: removing it would compare different skills rather than isolate a
 thematic layer.

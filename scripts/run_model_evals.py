@@ -69,6 +69,7 @@ THEMATIC_REFERENCES = frozenset({
     "python-engineering.md",
     "python-backend-architecture.md",
     "qt-cpp-engineering.md",
+    "refusal-recovery.md",
     "tool-use-discipline.md",
     "verification-discipline.md",
 })
